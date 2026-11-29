@@ -378,5 +378,19 @@
     "timestamp": "2026-11-28T20:42:42.581Z",
     "isNews": true,
     "autopilot": true
+  },
+  "news_2026-11-29T21-06-24_the-global-high-voltage-transf": {
+    "topic": "The Global High-Voltage Transformer Shortage",
+    "caption": "A 4-ton metal box is quietly holding back the entire global economy.\n\n• The Trigger: High-voltage transformers face a staggering 3-year backlog due to specialized steel shortages and exploding AI data center demand.\n• The Meso Shift: Utility companies are forced to cannibalize spare parts from rural grids just to keep cities powered.\n• The Micro Impact: New home developments sit empty waiting for power hookups, and your local electricity rates tick upward.\n• The Macro Reality: The green energy transition and tech boom hit a physical, hard-manufacturing ceiling.\n\nAre tech companies building data centers faster than our electrical grid can physically handle? Drop your take below.\n\nSave this post to sharpen your global systems lens.\n\n#GridSecurity #EnergyTransition #SupplyChain #Infrastructure #GlobalEconomy",
+    "cdnUrls": [
+      "https://iili.io/oBtMhcx.png",
+      "https://iili.io/oBtMj8Q.png",
+      "https://iili.io/oBtMN9V.png",
+      "https://iili.io/oBtMOAB.png",
+      "https://iili.io/oBtMewP.png"
+    ],
+    "timestamp": "2026-11-29T21:06:39.592Z",
+    "isNews": true,
+    "autopilot": true
   }
 }
