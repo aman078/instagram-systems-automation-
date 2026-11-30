@@ -30,10 +30,10 @@ export async function buildKineticReel(carouselData, outputDir) {
 
   // 1. Prepare Voiceover Script
   const hookText = slide1.title.replace(/[:\-]/g, '.');
-  const leftDesc = se.left?.text || 'the intuitive move will fix the problem';
-  const rightDesc = se.right?.text || 'the system counterattacks and multiplies the error';
+  const leftDesc = (se.left?.text || 'the intuitive move will fix the problem').replace(/^["']|["']$/g, '').trim();
+  const rightDesc = (se.right?.text || 'the system counterattacks and multiplies the error').replace(/^["']|["']$/g, '').trim();
   
-  const voiceScript = `${hookText}. Most people believe that ${leftDesc}. But in reality, ${rightDesc}.`;
+  const voiceScript = `${hookText}. Most people believe that ${leftDesc}. But in reality? ${rightDesc}.`;
   const voicePath = path.join(outputDir, 'voice.mp3');
 
   console.log(`🎙️ [KineticReel] Generating voiceover: "${voiceScript}"`);

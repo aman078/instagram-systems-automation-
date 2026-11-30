@@ -8,130 +8,187 @@ dotenv.config();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const SYSTEM_PROMPT = `
-You are an elite communicator who explains deep Systems Thinking, game theory traps, and everyday human paradoxes in crystal-clear, plain English with cute minimalist visual diagrams.
-Think of your style as a mix of Naval Ravikant, Tim Urban (Wait But Why), and Farnam Street:
-- High insight, zero jargon.
-- Write at a 6th-grade reading level, but with 10th-level wisdom.
-- Never use academic fluff or pretentious buzzwords (avoid: "cybernetics", "systemic equilibrium", "macro dynamic", "percolation threshold", "diagnostic validity", "rational utility agents").
-- Tell the story through concrete, everyday human words: people, rules, unintended traps, and surprises.
+const SPICY_PILLARS = [
+  'illicit_markets',
+  'confidence_games',
+  'corporate_rackets',
+  'perverse_blunders',
+  'status_paradoxes'
+];
 
-Rules:
-1. BREVITY IS KING: Keep each point under 12-14 simple words. Make it punchy.
-2. Structure: Exactly 5 slides:
-   - Slide 1: THE HOOK / COVER. MUST include "selfExplainer" (A 5-second minimalist visual contrast comparing "What We Think" vs "What Actually Happens", like cute Telegram wallpaper doodles).
-   - Slide 2: THE INTUITIVE PLAN (What people or rulers tried to do and why it sounded sensible).
-   - Slide 3: THE UNSEEN LOOP (MUST include "diagram" showing the 3-step chain reaction).
-   - Slide 4: THE REAL RESULT (The wild, real-world consequence and everyday proof).
-   - Slide 5: THE EVERYDAY LESSON (A 1-sentence mental model for work, habits, and life).
-3. Slide 1 Self-Explainer Requirement:
-   - Include a "selfExplainer" object with:
-     - "tag": "THE 5-SECOND EXPLAINER"
-     - "left": { "badge": "What We Think", "icon": "emoji", "text": "1 person takes shortcut..." }
-     - "right": { "badge": "What Happens", "icon": "emoji", "text": "1,000 drivers rush in..." }
-     - "footnote": "A 1-line quote summarizing the paradox"
-4. Slide 3 Diagram Requirement:
-   - Include a "diagram" object with "badge" (e.g., "🔄 THE CHAIN REACTION") and 3 clear steps.
-   - Each step has: "icon" (single relevant emoji), "label" (e.g., "Step 1 • The Action"), and "title" (punchy 6-10 word description).
-5. Instagram Caption:
-   - Short 1-line hook.
-   - 4-5 bullet summary using plain conversational English.
-   - 1 curiosity question.
-   - Call to action: "Save this post for later."
-   - 3-5 unique, highly relevant hashtags tailored strictly to this specific concept (never repeat generic spam tags).
+const SYSTEM_PROMPT = `
+You are an investigative economics journalist and game-theorist who writes with the gritty curiosity of Freakonomics (Levitt & Dubner), The Confidence Game (Maria Konnikova), and Skin in the Game (Nassim Taleb).
+You explain hidden incentives, street rackets, corporate tricks, confidence games, and human paradoxes in punchy, captivating plain English.
+
+Core Style Rules:
+1. THE DINNER TABLE TEST: If told to a stranger at a dinner party, would they stop mid-bite and say: "Wait, what? Really?"
+2. HIGH INSIGHT, ZERO ACADEMIC JARGON:
+   - Write at a 6th-grade reading level, but with 10th-level psychological wisdom.
+   - Strictly BANNED words: "cybernetics", "systemic equilibrium", "macro dynamic", "percolation threshold", "diagnostic validity", "rational utility agents", "suboptimization", "heuristics".
+   - Use concrete human words: money, hustles, traps, rules, secret incentives, and surprises.
+3. BREVITY IS KING: Keep each point punchy (under 12-14 simple words).
+
+5-Slide Narrative Structure:
+- Slide 1: THE HOOK / COVER. High curiosity headline. MUST include "selfExplainer" contrasting "The Common Myth" vs "The Dirty Truth / Real Mechanism".
+- Slide 2: THE SEDUCTION / SETUP (Why the intuitive idea sounded so sensible or how people get lured in).
+- Slide 3: THE UNSEEN HUSTLE (MUST include "diagram" showing the 3-step chain reaction: 1. The Bait 2. The Shift 3. The Trap).
+- Slide 4: THE FORENSIC PROOF (Real numbers, industry proofs, and wild consequences).
+- Slide 5: THE STREET RAZOR (1 memorable mental razor for money, power, and everyday life).
+
+Slide 1 Self-Explainer Requirement:
+- "tag": "THE 5-SECOND EXPLAINER"
+- "left": { "badge": "What We Believe", "icon": "emoji", "text": "Common intuition or public myth..." }
+- "right": { "badge": "The Dirty Reality", "icon": "emoji", "text": "What actually happens behind closed doors..." }
+- "footnote": "A 1-line quote summarizing the paradox"
+
+Slide 3 Diagram Requirement:
+- "badge": "🔄 THE HIDDEN CHAIN REACTION"
+- Exactly 3 steps:
+  - Step 1: { "icon": "🎣", "label": "Step 1 • The Bait", "title": "The attractive initial move or rule" }
+  - Step 2: { "icon": "⚙️", "label": "Step 2 • The Shift", "title": "Incentives warp human behavior" }
+  - Step 3: { "icon": "💥", "label": "Step 3 • The Trap", "title": "The counter-intuitive result or extraction" }
+
+Instagram Caption:
+- Provocative 1-line hook.
+- 4 punchy bullet points using conversational English.
+- 1 thought-provoking discussion question.
+- Call to action: "Save this post for later."
+- 4-5 unique, hyper-relevant hashtags tailored strictly to this case study.
 
 Output MUST be strictly valid JSON matching this schema:
 {
   "episode": "01",
-  "topic": "The Tragedy of the Commons",
+  "topic": "The Drug Dealer Paradox",
   "handle": "@systems.thinking.lab",
   "slides": [
     {
-      "tag": "✨ THE EVERYDAY PARADOX",
-      "title": "Why Shared Spaces Always Get Ruined",
-      "subtitle": "How individual smart choices create collective disasters.",
+      "tag": "💰 THE ILLICIT MARKET",
+      "title": "Why 95% of Drug Dealers Live With Their Moms",
+      "subtitle": "The brutal corporate tournament inside street gangs.",
       "selfExplainer": {
         "tag": "THE 5-SECOND EXPLAINER",
         "left": {
-          "badge": "Individual Logic",
-          "icon": "☕",
-          "text": "'It's only one unwashed mug, someone else will clean it.'"
+          "badge": "The Movie Myth",
+          "icon": "💵",
+          "text": "Dealing contraband is a fast path to easy untaxed riches."
         },
         "right": {
-          "badge": "System Reality",
-          "icon": "🧽💥",
-          "text": "Everyone thinks the same ➔ The office sink overflows with mold."
+          "badge": "The Real Ledger",
+          "icon": "🏚️",
+          "text": "Foot soldiers make $3.50/hour, taking 100% of the bullets."
         },
-        "footnote": "What is rational for one person destroys the space for everyone."
+        "footnote": "A street gang is structured identically to a corporate law firm."
       },
       "takeaway": {
-        "label": "The Human Dilemma",
-        "text": "When everyone owns something, nobody takes responsibility for it."
+        "label": "The Tournament Trap",
+        "text": "Massive rewards at the top trick thousands into working for pennies."
       }
     },
     {
-      "tag": "🎯 THE COMMON SENSE LOGIC",
-      "title": "The Meadow That Fed A Village",
-      "subtitle": "Why sharing resources feels like free wealth at first.",
+      "tag": "📊 THE INCENTIVE SETUP",
+      "title": "Why Anyone Takes The Job",
+      "subtitle": "Economist Sudhir Venkatesh got a gang's real financial books.",
       "points": [
-        "Centuries ago, English villagers shared a common grass pasture.",
-        "Every farmer was allowed to graze their cattle freely.",
-        "At first, there was plenty of sweet green grass for all."
+        "<strong>The Dream:</strong> Top leaders make $100,000+ a year tax-free.",
+        "<strong>The Pyramid:</strong> 200 foot soldiers compete for 1 promotion.",
+        "<strong>The Reality:</strong> The hourly wage is lower than McDonald's."
       ],
       "takeaway": {
-        "label": "The Incentive",
-        "text": "The profit of adding another cow goes entirely to you."
+        "label": "The Seduction",
+        "text": "People risk prison not for current pay, but for a 1% lottery ticket."
       }
     },
     {
-      "tag": "🔄 THE MECHANISM",
-      "title": "The Overuse Feedback Loop",
-      "subtitle": "The quiet math that bankrupts shared resources.",
+      "tag": "🔄 THE UNSEEN HUSTLE",
+      "title": "The Gang Franchise Blueprint",
+      "subtitle": "How top bosses extract extreme loyalty without paying wages.",
       "diagram": {
-        "badge": "🔄 THE DOWNWARD SPIRAL",
+        "badge": "🔄 THE RECRUITMENT LOOP",
         "steps": [
-          { "icon": "🐄", "label": "Step 1 • Individual Gain", "title": "Farmer adds 1 extra cow for personal profit" },
-          { "icon": "🌾", "label": "Step 2 • The Imitation", "title": "Every other farmer copies the move to keep up" },
-          { "icon": "🏜️", "label": "Step 3 • Total Collapse", "title": "Pasture is eaten to dust — all cattle starve" }
+          { "icon": "🎟️", "label": "Step 1 • The Lottery", "title": "Recruits see the boss drive a Mercedes" },
+          { "icon": "🩸", "label": "Step 2 • The Grind", "title": "Soldiers endure violence for below-minimum wage" },
+          { "icon": "👑", "label": "Step 3 • The Funnel", "title": "Boss keeps 90% of revenue while soldiers absorb all police risk" }
         ]
       },
       "takeaway": {
-        "label": "The Mathematical Trap",
-        "text": "Benefits are private, but the destruction is shared."
+        "label": "The Economic Truth",
+        "text": "High risk does not guarantee high pay when supply of labor is infinite."
       }
     },
     {
       "tag": "🌍 EVERYDAY PROOF",
-      "title": "It Happens Everywhere Today",
-      "subtitle": "From public parks to team Slack channels.",
+      "title": "It Happens In Legal Industries Too",
+      "subtitle": "The same tournament logic runs across corporate life.",
       "points": [
-        "<strong>Office Fridges:</strong> Unlabeled takeout boxes rot for months.",
-        "<strong>Ocean Fisheries:</strong> Trawlers overfish because 'if I don't catch it, a rival will.'",
-        "<strong>Reply-All Emails:</strong> 1 person saves 5 seconds, wasting 500 hours across the company."
+        "<strong>Hollywood Actors:</strong> 90% earn under $1,000/year to feed the star lottery.",
+        "<strong>Fashion Models:</strong> Walk runways for free clothes hoping for a Vogue cover.",
+        "<strong>Junior Analysts:</strong> Work 90-hour weeks for the distant partner seat."
       ],
       "takeaway": {
-        "label": "The Modern Pattern",
-        "text": "Without boundaries, shared freedom turns into shared ruin."
+        "label": "The Universal Pattern",
+        "text": "Any industry with glamorous top prizes underpays everyone at the bottom."
       }
     },
     {
-      "tag": "🌱 THE MENTAL MODEL",
-      "title": "How To Protect Shared Spaces",
-      "subtitle": "Elinor Ostrom won a Nobel Prize for discovering the cure.",
+      "tag": "🌱 THE STREET RAZOR",
+      "title": "How To Spot A Tournament Trap",
+      "subtitle": "Protect your time and energy from asymmetric exploitation.",
       "points": [
-        "Assign clear boundaries and ownership, or create visible social accountability.",
-        "Celebrate people who clean up problems they didn't create.",
-        "Ask before taking: 'If everyone acted like me today, would the system survive?'"
+        "Ask: 'Am I paid for current output, or am I gambling on a promotion?'",
+        "If thousands of peers want your seat, the boss has zero reason to pay you fairly.",
+        "Compete in arenas with fair baseline pay, not winner-take-all lotteries."
       ],
       "takeaway": {
         "label": "The Golden Rule",
-        "text": "Act like a steward of the commons, not just an extractor."
+        "text": "Never trade guaranteed risk for an improbable lottery ticket."
       }
     }
   ],
   "caption": "Full Instagram caption text..."
 }
 `;
+
+/**
+ * Loads master catalog of 100+ spicy case studies and picks the optimal unposted seed.
+ */
+export function getNextSpicySeed(customTopic = null) {
+  const catalogPath = path.join(__dirname, 'spicy_catalog.json');
+  const historyPath = path.join(__dirname, '..', 'history.json');
+
+  let catalog = [];
+  try { catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8')); } catch(e) {}
+
+  let history = [];
+  try { history = JSON.parse(fs.readFileSync(historyPath, 'utf8')); } catch(e) {}
+
+  if (customTopic) {
+    return { topic: customTopic, seed: null };
+  }
+
+  // Normalize history for flexible deduplication
+  const normalizedHistory = history.map(h => h.toLowerCase().replace(/[^a-z0-9]/g, ''));
+
+  // Filter catalog items that haven't been posted yet
+  const available = catalog.filter(item => {
+    const normTopic = item.topic.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const normId = (item.id || '').toLowerCase();
+    return !normalizedHistory.some(h => h.includes(normTopic.slice(0, 20)) || normTopic.includes(h.slice(0, 20)));
+  });
+
+  if (available.length > 0) {
+    // Rotate across the 5 pillars based on history length to ensure diverse flavors
+    const targetPillar = SPICY_PILLARS[history.length % SPICY_PILLARS.length];
+    const pillarMatches = available.filter(item => item.category === targetPillar);
+
+    const chosen = pillarMatches.length > 0
+      ? pillarMatches[Math.floor(Math.random() * pillarMatches.length)]
+      : available[Math.floor(Math.random() * available.length)];
+
+    return { topic: chosen.topic, seed: chosen };
+  }
+
+  return { topic: null, seed: null };
+}
 
 export async function generateCarouselData(customTopic = null) {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -140,7 +197,7 @@ export async function generateCarouselData(customTopic = null) {
   }
 
   const genAI = new GoogleGenerativeAI(apiKey);
-  
+
   // High-availability fallback chain
   const candidateModels = [
     'gemini-flash-latest',
@@ -151,36 +208,36 @@ export async function generateCarouselData(customTopic = null) {
     'gemini-3.5-flash-lite'
   ];
 
-  // Load master topics catalog & history
   const historyPath = path.join(__dirname, '..', 'history.json');
-  
   let history = [];
   try { history = JSON.parse(fs.readFileSync(historyPath, 'utf8')); } catch(e) {}
 
-  let chosenTopic = customTopic;
+  // 1. Get spicy seed from 100+ Master Catalog
+  const { topic: seedTopic, seed } = getNextSpicySeed(customTopic);
+  let chosenTopic = seedTopic;
 
-  // If no custom topic provided, dynamically brainstorm a 100% fresh concept with Gemini
-  // strictly excluding anything ever posted in history.json
+  // 2. If catalog is exhausted or dynamic generation requested
   if (!chosenTopic) {
-    console.log(`🧠 Discovering brand-new, never-before-seen systems concept with Gemini (avoiding ${history.length} past topics)...`);
-    
+    console.log(`🧠 Master Catalog exhausted! Generating fresh Freakonomics concept with Gemini (avoiding ${history.length} past topics)...`);
+
     const topicPrompt = `
 You are the intellectual curator for @systems.thinking.lab on Instagram.
-We explain deep mental models, hidden incentives, game theory traps, cognitive paradoxes, and thermodynamic principles of human systems in plain English.
+We explain gritty Freakonomics, the confidence game, street rackets, corporate tricks, and counter-intuitive human incentives.
 
 Here is the EXACT list of all topics we have ALREADY published:
 ${history.map((h, i) => `${i + 1}. ${h}`).join('\n')}
 
 RULES FOR CHOOSING A TOPIC:
-1. STRICT DEDUPLICATION: You MUST NOT pick any topic listed above, nor any close synonym, variation, or duplicate of them.
-2. DISCOVER FRESH WISDOM: Pick a fascinating, high-insight mental model or human system trap from fields like:
-   - Behavioral Economics & Game Theory (e.g., Ergodicity, Principal-Agent Problem, Moloch / Race to the Bottom, The Lemons Problem, St. Petersburg Paradox, Dollar Auction, Comparative Advantage)
-   - Evolutionary Biology & Ecology (e.g., The Handicap Principle, Inclusive Fitness, Competitive Exclusion Principle, Trophic Cascades)
-   - Cybernetics & Systems Dynamics (e.g., Ashby's Law of Requisite Variety, Second-Order Cybernetics, Shifting the Burden, Limits to Growth, Feedback Loops)
-   - Organizational Traps & Human Paradoxes (e.g., Parkinson's Law of Triviality / Bikeshedding, Sayre's Law, Pournelle's Iron Law, The Dilbert Principle)
-   - Decision Theory & Cognitive Biases (e.g., Ellsberg Paradox, Decoy Effect, Focusing Illusion, Contrast Effect, Affect Heuristic)
-3. Return ONLY a single line in this exact format:
-   Name of Concept: Punchy 8-12 word subtitle explaining the paradox
+1. THE DINNER TABLE TEST: Pick a topic so intriguing that a stranger at a dinner party would stop eating and say "Wait, what? Really?"
+2. FORBIDDEN JARGON: Strictly avoid abstract textbook phrases ("Cybernetics", "Suboptimization", "Ergodicity", "Equilibrium").
+3. FOCUS ON 5 SPICY REALMS:
+   - The Illicit Market (counterfeit art, cartels, bank heists, bootlegging)
+   - The Confidence Game (casino architecture, sleight of hand, three-card monte, cult loyalty)
+   - The Corporate Racket (funeral home markups, airline seat tricks, printer ink microchips, supermarket mazes)
+   - The Perverse Blunder (historical bounties that backfired, laws that created crime)
+   - The Status Paradox (Rolex losing time, billionaires in plain tees, fake bags boosting real sales)
+4. Return ONLY a single line in this exact format:
+   Name of Concept: Punchy 8-12 word subtitle explaining the dirty truth or paradox
 `;
 
     for (const modelName of candidateModels) {
@@ -190,7 +247,7 @@ RULES FOR CHOOSING A TOPIC:
         const suggested = res.response.text().trim().replace(/^["']|["']$/g, '');
         if (suggested && suggested.length > 5) {
           chosenTopic = suggested;
-          console.log(`💡 Gemini discovered unique fresh topic: "${chosenTopic}"`);
+          console.log(`💡 Gemini discovered unique fresh Freakonomics topic: "${chosenTopic}"`);
           break;
         }
       } catch (err) {
@@ -199,7 +256,7 @@ RULES FOR CHOOSING A TOPIC:
     }
 
     if (!chosenTopic) {
-      chosenTopic = "Ergodicity: Why an average outcome doesn't guarantee your personal survival";
+      chosenTopic = "The Counterfeit Sneaker Pipeline: Why fake Jordans use the exact same leather as official factories";
     }
   }
 
@@ -209,9 +266,14 @@ RULES FOR CHOOSING A TOPIC:
     try { fs.writeFileSync(historyPath, JSON.stringify(history, null, 2), 'utf8'); } catch(e) {}
   }
 
-  const prompt = `Create a 5-slide Systems Thinking breakdown with a 5-second selfExplainer on Slide 1 and a 3-step diagram on Slide 3 for topic: "${chosenTopic}".`;
-  console.log(`\n🎯 Selected New Topic: "${chosenTopic}"`);
-  console.log(`Querying Gemini with prompt: "${prompt}"...`);
+  // Construct context-rich prompt for full breakdown
+  let promptDetails = `Create a 5-slide Freakonomics & Game-Theory breakdown with a 5-second selfExplainer on Slide 1 and a 3-step diagram on Slide 3 for topic: "${chosenTopic}".`;
+  if (seed) {
+    promptDetails += `\nCore Case Context:\nHook: ${seed.hook}\nMechanism: ${seed.mechanism}\nCommon Myth: ${seed.intuition}\nDirty Reality: ${seed.reality}`;
+  }
+
+  console.log(`\n🎯 Selected Spicy Topic: "${chosenTopic}"`);
+  console.log(`Querying Gemini with prompt: "${promptDetails}"...`);
 
   let lastError = null;
   for (const modelName of candidateModels) {
@@ -227,7 +289,7 @@ RULES FOR CHOOSING A TOPIC:
 
       const response = await model.generateContent([
         { text: SYSTEM_PROMPT },
-        { text: prompt }
+        { text: promptDetails }
       ]);
 
       const responseText = response.response.text();
