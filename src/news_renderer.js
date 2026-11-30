@@ -43,8 +43,45 @@ export async function renderNewsCarousel(carouselData, outputDir) {
 
     let cardBodyHtml = '';
 
-    // Slide 1: The Ripple Radar (Micro ➔ Meso ➔ Macro)
-    if (slide.rippleRadar && Array.isArray(slide.rippleRadar)) {
+    // Slide 1: High-Voltage Chokepoint Split Card
+    if (slide.chokepointCard) {
+      const left = slide.chokepointCard.left || {};
+      const right = slide.chokepointCard.right || {};
+      cardBodyHtml = `
+        <div class="chokepoint-grid">
+          <div class="chokepoint-box left">
+            <div class="chokepoint-badge"><span>${left.icon || '📺'}</span> ${left.badge || 'The Official Story'}</div>
+            <div class="chokepoint-text">${left.text || ''}</div>
+          </div>
+          <div class="chokepoint-box right">
+            <div class="chokepoint-badge"><span>${right.icon || '⚡'}</span> ${right.badge || 'The Dirty Chokepoint'}</div>
+            <div class="chokepoint-text">${right.text || ''}</div>
+          </div>
+          ${slide.chokepointCard.footnote ? `<div class="chokepoint-footnote">💡 <strong>Investigation Key:</strong> ${slide.chokepointCard.footnote}</div>` : ''}
+        </div>
+      `;
+    }
+    // Slide 3: 3-Step Chain Reaction Diagram
+    else if (slide.diagram && Array.isArray(slide.diagram.steps)) {
+      const stepsHtml = slide.diagram.steps.slice(0, 3).map((st, idx) => `
+        <div class="news-step-card">
+          <div class="news-step-icon">${st.icon || '⚡'}</div>
+          <div class="news-step-content">
+            <div class="news-step-label">${st.label || `Step ${idx + 1}`}</div>
+            <div class="news-step-title">${st.title}</div>
+          </div>
+        </div>
+      `).join('');
+
+      cardBodyHtml = `
+        <div class="news-diagram">
+          <div class="news-diagram-badge">${slide.diagram.badge || '🔄 THE CHAIN REACTION'}</div>
+          ${stepsHtml}
+        </div>
+      `;
+    }
+    // Fallback: The Ripple Radar (Micro ➔ Meso ➔ Macro)
+    else if (slide.rippleRadar && Array.isArray(slide.rippleRadar)) {
       const rowsHtml = slide.rippleRadar.map(row => {
         const lvl = (row.level || 'MICRO').toLowerCase();
         return `
@@ -62,7 +99,7 @@ export async function renderNewsCarousel(carouselData, outputDir) {
       `;
     }
 
-    // Slides 2-5: The Detailed Intelligence Points
+    // Slides 2, 4, 5: The Detailed Intelligence Points
     if (slide.points && Array.isArray(slide.points) && slide.points.length > 0) {
       const pointsHtml = slide.points.map((pt, idx) => `
         <div class="news-point-item">

@@ -190,6 +190,13 @@ export function getNextSpicySeed(customTopic = null) {
   return { topic: null, seed: null };
 }
 
+function cleanJsonText(raw) {
+  let cleaned = raw.trim();
+  cleaned = cleaned.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+  cleaned = cleaned.replace(/,\s*([}\]])/g, '$1');
+  return cleaned;
+}
+
 export async function generateCarouselData(customTopic = null) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
@@ -200,8 +207,8 @@ export async function generateCarouselData(customTopic = null) {
 
   // High-availability fallback chain
   const candidateModels = [
-    'gemini-flash-latest',
     'gemini-flash-lite-latest',
+    'gemini-flash-latest',
     'gemini-3.7-flash',
     'gemini-3.8-flash',
     'gemini-3.5-flash',
@@ -293,7 +300,7 @@ RULES FOR CHOOSING A TOPIC:
       ]);
 
       const responseText = response.response.text();
-      const carouselData = JSON.parse(responseText);
+      const carouselData = JSON.parse(cleanJsonText(responseText));
 
       if (!carouselData.handle) {
         carouselData.handle = process.env.INSTAGRAM_HANDLE || '@systems.thinking.lab';

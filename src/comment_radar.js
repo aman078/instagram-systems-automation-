@@ -9,28 +9,28 @@ dotenv.config();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Top 20 high-traffic accounts in the systems thinking, mental models, and decision-making niche
+// Top 20 verified high-traffic accounts on Instagram in the behavioral psychology, Freakonomics, and decision-making niche
 export const TOP_CREATORS = [
-  { handle: 'naval', name: 'Naval Ravikant', focus: 'Judgment, Specific Knowledge & Permissionless Leverage' },
-  { handle: 'sahilbloom', name: 'Sahil Bloom', focus: 'Mental Models, Decision Razors & Compounding' },
-  { handle: 'jamesclear', name: 'James Clear', focus: 'Habit Systems, Feedback Loops & Friction' },
-  { handle: 'george.mack', name: 'George Mack', focus: 'Hidden Incentives, Mental Models & Asymmetric Bets' },
-  { handle: 'visualizevalue', name: 'Jack Butcher', focus: 'Minimalist Systems, Proof of Work & Productized Services' },
-  { handle: 'visualcapitalist', name: 'Visual Capitalist', focus: 'Macro Systems, Demographics & Economic Flows' },
-  { handle: 'waitbutwhy', name: 'Tim Urban', focus: 'Human Civilization Systems, Procrastination & First Principles' },
-  { handle: 'shaanpuri', name: 'Shaan Puri', focus: 'Viral Loops, Business Ideation & Human Psychology' },
-  { handle: 'shaneparrish', name: 'Shane Parrish (FS)', focus: 'Second-Order Thinking, Inversion & Decision Traps' },
-  { handle: 'hubermanlab', name: 'Andrew Huberman', focus: 'Biological Feedback Loops & Neurobiology Systems' },
-  { handle: 'markmanson', name: 'Mark Manson', focus: 'Feedback Loops of Suffering & Values Architecture' },
-  { handle: 'thechrisdo', name: 'Chris Do', focus: 'Value Perception, Pricing Psychology & Positioning' },
-  { handle: 'principles', name: 'Ray Dalio', focus: 'Economic Machines, Macro Debt Cycles & Reality Principles' },
-  { handle: 'morganhousel', name: 'Morgan Housel', focus: 'Psychology of Money, Tail Events & Greed Dynamics' },
-  { handle: 'levelsio', name: 'Pieter Levels', focus: 'Automated Micro-SaaS Systems & Solopreneur Leverage' },
-  { handle: 'ryanholiday', name: 'Ryan Holiday', focus: 'Stoic Cognitive Models & Ego Traps' },
-  { handle: 'thegeneralist', name: 'Mario Gabriele', focus: 'Company Architectures & Flywheels' },
-  { handle: 'charliemunger_quotes', name: 'Charlie Munger Lattice', focus: 'Multidisciplinary Thinking & Inversion' },
-  { handle: 'davidperell', name: 'David Perell', focus: 'Idea Distribution Systems & Personal Monopolies' },
-  { handle: 'steven', name: 'Steven Bartlett', focus: 'Behavioral Economics & Founder Psychology' }
+  { handle: 'hubermanlab', name: 'Andrew Huberman', focus: 'Neurobiology, Dopamine Loops, Sleep & Cognitive Energy' },
+  { handle: 'jamesclear', name: 'James Clear', focus: 'Habit Systems, Environmental Friction & Identity Compounding' },
+  { handle: 'steven', name: 'Steven Bartlett', focus: 'Behavioral Economics, Dark Psychology, Founder Insecurities & Dealmaking' },
+  { handle: 'ryanholiday', name: 'Ryan Holiday', focus: 'Stoic Cognitive Models, Ego Traps & Historical Power Dynamics' },
+  { handle: 'markmanson', name: 'Mark Manson', focus: 'The Paradox of Choice, Unintended Emotional Traps & Values Architecture' },
+  { handle: 'adamgrant', name: 'Adam Grant', focus: 'Organizational Psychology, Cognitive Blindspots, Rethinking & Groupthink' },
+  { handle: 'aliabdaal', name: 'Ali Abdaal', focus: 'Productivity Systems, Solopreneur Leverage & Burnout Mechanics' },
+  { handle: 'thechrisdo', name: 'Chris Do', focus: 'Value Perception, Anchoring Psychology, Client Negotiation & Positioning' },
+  { handle: 'visualcapitalist', name: 'Visual Capitalist', focus: 'Resource Monopolies, Global Wealth Chokepoints & Commodity Flows' },
+  { handle: 'raydalio', name: 'Ray Dalio', focus: 'Economic Machines, Debt Cycles, Hard Realities & Algorithmic Decision-Making' },
+  { handle: 'danmartell', name: 'Dan Martell', focus: 'Operational Leverage, Time Architecture & High-Performance Playbooks' },
+  { handle: 'timferriss', name: 'Tim Ferriss', focus: 'Lifestyle Design, Minimum Effective Dose, Fear Setting & Deconstruction' },
+  { handle: 'simonsinek', name: 'Simon Sinek', focus: 'Infinite Games, Institutional Trust, Leadership Incentives & Human Vulnerability' },
+  { handle: 'melrobbins', name: 'Mel Robbins', focus: 'Behavioral Activation, The 5-Second Decision Friction & Overcoming Hesitation' },
+  { handle: 'lexfridman', name: 'Lex Fridman', focus: 'AI Systems, Game Theory, Human Nature & Long-Term Civilization Traps' },
+  { handle: 'theschooloflife', name: 'The School of Life', focus: 'Emotional Intelligence, Relationship Game Theory & Existential Traps' },
+  { handle: 'thinkgrowprosper', name: 'Ruben Chavez', focus: 'Mental Models, Internal Locus of Control & Cognitive Biases' },
+  { handle: 'sahilbloom', name: 'Sahil Bloom', focus: 'Decision Razors, Asymmetric Bets & High-Leverage Living' },
+  { handle: 'visualizevalue', name: 'Jack Butcher', focus: 'Proof of Work, Minimalist Systems Architecture & Productizing Leverage' },
+  { handle: 'waitbutwhy', name: 'Tim Urban', focus: 'Civilization Game Theory, Procrastination Traps & First Principles' }
 ];
 
 /**
@@ -78,9 +78,12 @@ Return ONLY a valid JSON array of objects with the exact schema:
 `;
 
   const candidateModels = [
-    'gemini-3.5-flash-lite',
+    'gemini-flash-lite-latest',
+    'gemini-flash-latest',
+    'gemini-3.7-flash',
     'gemini-3.8-flash',
-    'gemini-3.5-flash'
+    'gemini-3.5-flash',
+    'gemini-3.5-flash-lite'
   ];
 
   let lastError = null;
@@ -93,7 +96,7 @@ Return ONLY a valid JSON array of objects with the exact schema:
           responseMimeType: 'application/json',
           temperature: 0.7
         }
-      });
+      }, { timeout: 12000 });
 
       const response = await model.generateContent(prompt);
       let text = response.response.text().trim();
