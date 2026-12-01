@@ -405,5 +405,19 @@
     ],
     "timestamp": "2026-11-30T13:00:34.652Z",
     "autopilot": true
+  },
+  "news_2026-12-01T03-28-53_the-aging-electrical-grid": {
+    "topic": "The Aging Electrical Grid",
+    "caption": "Your clean energy future is sitting in a 7-year administrative traffic jam.\n\n• The Trigger: 1,000+ GW of clean energy projects are trapped in grid connection queues.\n• The Meso Impact: Utilities rely on dirty peaker plants while multi-billion-dollar solar farms sit idle.\n• The Micro Pain: Your power bill ticks up every single month to cover aging infrastructure maintenance.\n• The Macro Reality: AI data centers and EV growth are colliding with a 1950s electrical grid.\n\nAre tech companies going to have to start building their own nuclear reactors just to keep servers running?\n\nSave this post to sharpen your global systems lens.\n\n#GridModernization #EnergyTransition #SupplyChain #Infrastructure #CleanEnergy",
+    "cdnUrls": [
+      "https://iili.io/oCGPHzJ.png",
+      "https://iili.io/oCGPF0N.png",
+      "https://iili.io/oCGPCen.png",
+      "https://iili.io/oCGPIs4.png",
+      "https://iili.io/oCGPA12.png"
+    ],
+    "timestamp": "2026-12-01T03:29:07.463Z",
+    "isNews": true,
+    "autopilot": true
   }
 }
