@@ -240,6 +240,8 @@ export class TelegramNotifier {
                 if (onAction) await onAction('cmd_news', update.message);
               } else if (lower === '/radar' || lower === 'radar') {
                 if (onAction) await onAction('cmd_radar', update.message);
+              } else if (lower === '/threads' || lower === 'threads') {
+                if (onAction) await onAction('cmd_threads', update.message);
               } else if (lower.startsWith('/reel') || lower.startsWith('reel')) {
                 if (onAction) await onAction('cmd_reel', update.message);
               } else if (lower === '/help' || lower === 'help' || lower === '/start') {

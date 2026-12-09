@@ -30,7 +30,9 @@ export const TOP_CREATORS = [
   { handle: 'thinkgrowprosper', name: 'Ruben Chavez', focus: 'Mental Models, Internal Locus of Control & Cognitive Biases' },
   { handle: 'sahilbloom', name: 'Sahil Bloom', focus: 'Decision Razors, Asymmetric Bets & High-Leverage Living' },
   { handle: 'visualizevalue', name: 'Jack Butcher', focus: 'Proof of Work, Minimalist Systems Architecture & Productizing Leverage' },
-  { handle: 'waitbutwhy', name: 'Tim Urban', focus: 'Civilization Game Theory, Procrastination Traps & First Principles' }
+  { handle: 'alexhormozi', name: 'Alex Hormozi', focus: 'Asymmetric Offers, Incentives, Business Leverage & Market Psychology' },
+  { handle: 'chriswillx', name: 'Chris Williamson', focus: 'Modern Psychology, Status Games, Dating Incentives & Social Paradoxes' },
+  { handle: 'codiesanchez', name: 'Codie Sanchez', focus: 'Boring Monopolies, Cash-Flow Chokepoints & Contrarian Dealmaking' }
 ];
 
 /**
@@ -59,10 +61,11 @@ ${selected.map((c, i) => `${i + 1}. @${c.handle} (${c.name}) - Focus: ${c.focus}
 FOR EACH CREATOR:
 1. Identify their primary discussion theme (e.g., productivity, compounding, decision traps, leverage, discipline).
 2. Write a "Golden Parasite Comment":
-   - EXACTLY 2 tight, punchy, intellectually seductive sentences.
-   - Reframes their point using a systems-thinking or thermodynamic mental model (feedback loops, entropy, second-order effects, friction, incentives, bottleneck theory).
-   - Must STOP SCROLLERS and make people say "Who wrote this? I need to check their page."
-   - DO NOT praise the creator (no "Great post!", "So true!", "Love this!"). Drop the insight as an equal thinker.
+   - EXACTLY 2 tight, punchy, captivating sentences written in plain English (Freakonomics / Robert Greene / Maria Konnikova style).
+   - Reframe their point using hidden incentives, perverse consequences, status paradoxes, or street-level game theory.
+   - NO academic jargon ("thermodynamic", "entropy", "cybernetics", "heuristics").
+   - Must STOP SCROLLERS and make curious people tap our handle to see more.
+   - DO NOT praise the creator (no "Great post!", "So true!", "Love this!"). Drop the insight as a sharp observer.
    - DO NOT promote our account directly (no "Check my page"). The insight itself is the magnet.
 
 Return ONLY a valid JSON array of objects with the exact schema:

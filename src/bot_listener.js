@@ -12,6 +12,7 @@ import { renderNewsCarousel } from './news_renderer.js';
 import { buildReelFromSlides } from './reel_renderer.js';
 import { buildKineticReel } from './kinetic_reel_renderer.js';
 import { generateCommentRadar, formatRadarTelegramMessage } from './comment_radar.js';
+import { saveThreadsPack, formatThreadsTelegramMessage } from './threads_adapter.js';
 
 dotenv.config();
 
@@ -231,13 +232,47 @@ async function main() {
         await telegram.sendMessage(`❌ Error generating Comment Radar: ${err.message}`);
       }
     }
+    // 3b. Threads Cross-Post Pack Command /threads
+    else if (action === 'cmd_threads') {
+      await telegram.sendMessage('🧵 Preparing viral 3-part Threads cross-post pack...');
+      try {
+        const outputRoot = path.join(__dirname, '..', 'output');
+        let latestPack = null;
+        if (fs.existsSync(outputRoot)) {
+          const dirs = fs.readdirSync(outputRoot)
+            .map(d => path.join(outputRoot, d))
+            .filter(p => fs.statSync(p).isDirectory())
+            .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
+          for (const d of dirs) {
+            const p = path.join(d, 'threads_pack.json');
+            if (fs.existsSync(p)) {
+              latestPack = JSON.parse(fs.readFileSync(p, 'utf8'));
+              break;
+            }
+          }
+        }
+        if (!latestPack) {
+          const fresh = await generateCarouselData();
+          const packDir = path.join(outputRoot, `threads_${Date.now()}`);
+          latestPack = saveThreadsPack(fresh, packDir).pack;
+        }
+        await telegram.sendMessage(formatThreadsTelegramMessage(latestPack), {
+          parse_mode: 'HTML',
+          disable_web_page_preview: true
+        });
+      } catch (err) {
+        console.error('Threads pack error:', err);
+        await telegram.sendMessage(`❌ Error generating Threads pack: ${err.message}`);
+      }
+    }
     // 4. Help & Command Manual /help
     else if (action === 'cmd_help' || action === 'help_command') {
       const helpMsg = `🤖 <b>@systems.thinking.lab Command Center</b>\n\n` +
         `📡 <b>/radar</b> — AI Comment Radar (Top-20 Parasite Strategy with 1-tap copy)\n` +
-        `🎬 <b>/reel</b> — Generate fresh viral 5.5s looping vertical Reel\n` +
-        `🔄 <b>/generate</b> — Cook a fresh systems thinking carousel draft\n` +
-        `🌍 <b>/news</b> — Scan global intelligence & render news breakdown\n` +
+        `🧵 <b>/threads</b> — Get 3-part viral Threads cross-post pack (1-tap copy)\n` +
+        `🎬 <b>/reel</b> — Generate fresh 4-scene animated Reel + synced captions\n` +
+        `🔄 <b>/generate</b> — Cook a fresh Freakonomics carousel & Reel draft\n` +
+        `🌍 <b>/news</b> — Scan global chokepoints & render news breakdown\n` +
         `⚙️ <b>/autopilot</b> — View or toggle auto-publishing on/off\n` +
         `❓ <b>/help</b> — Show this command manual`;
       await telegram.sendMessage(helpMsg, { parse_mode: 'HTML' });
@@ -254,10 +289,11 @@ async function main() {
         const outputDir = path.join(__dirname, '..', 'output', manifestKey);
 
         const files = await renderNewsCarousel(carouselData, outputDir);
+        saveThreadsPack(carouselData, outputDir);
 
-        // Pre-compile 5.5s vertical looping Reel (1080x1920)
+        // Compile 4-scene animated Kinetic Reel with synced subtitles
         try {
-          await buildReelFromSlides(outputDir, true);
+          await buildKineticReel(carouselData, outputDir);
         } catch (reelErr) {
           console.warn('⚠️ Reel build note:', reelErr.message);
         }
@@ -328,10 +364,11 @@ async function main() {
         // Save caption
         fs.writeFileSync(path.join(outputDir, 'caption.txt'), carouselData.caption, 'utf8');
 
-        // 1. Render readable carousel slides for Telegram
+        // 1. Render readable carousel slides + save Threads cross-post pack
         const files = await renderCarousel(carouselData, outputDir);
+        const { pack: threadsPack } = saveThreadsPack(carouselData, outputDir);
 
-        // 2. Render Kinetic Reel for Instagram
+        // 2. Render 4-scene animated Kinetic Reel for Instagram
         const reelPath = await buildKineticReel(carouselData, outputDir);
 
         const cdnUrls = [];

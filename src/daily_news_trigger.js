@@ -7,7 +7,8 @@ import { renderNewsCarousel } from './news_renderer.js';
 import { TelegramNotifier } from './telegram.js';
 import { uploadToPublicCDN, InstagramPublisher } from './publisher.js';
 import { isAutopilotEnabled } from './cron_trigger.js';
-import { buildReelFromSlides } from './reel_renderer.js';
+import { buildKineticReel } from './kinetic_reel_renderer.js';
+import { saveThreadsPack } from './threads_adapter.js';
 
 dotenv.config();
 
@@ -42,10 +43,11 @@ async function runDailyNewsPost() {
 
     console.log(`🎨 Rendering news slides to: ${outputDir}`);
     const files = await renderNewsCarousel(carouselData, outputDir);
+    saveThreadsPack(carouselData, outputDir);
 
-    // 2b. Render 5.5-second vertical looping Reel (1080x1920) for Explore & Reels discovery
+    // 2b. Render 4-scene animated vertical Reel (1080x1920) for Explore & Reels discovery
     try {
-      await buildReelFromSlides(outputDir, true);
+      await buildKineticReel(carouselData, outputDir);
     } catch (reelErr) {
       console.warn('⚠️ Reel generation skipped:', reelErr.message);
     }

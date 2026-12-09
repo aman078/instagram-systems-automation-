@@ -26,7 +26,8 @@ Core Style Rules:
    - Write at a 6th-grade reading level, but with 10th-level psychological wisdom.
    - Strictly BANNED words: "cybernetics", "systemic equilibrium", "macro dynamic", "percolation threshold", "diagnostic validity", "rational utility agents", "suboptimization", "heuristics".
    - Use concrete human words: money, hustles, traps, rules, secret incentives, and surprises.
-3. BREVITY IS KING: Keep each point punchy (under 12-14 simple words).
+3. GRAMMAR & BREVITY: Check verb tenses on every title ("Bricked Up", not "Brick Up"). Keep each bullet under 12-14 simple words.
+4. SPOKEN REEL SCRIPT ("reelScript"): Write natural, punchy spoken English meant to be heard aloud in a fast-paced 15-18 second Instagram Reel (NOT stiff bullet fragments).
 
 5-Slide Narrative Structure:
 - Slide 1: THE HOOK / COVER. High curiosity headline. MUST include "selfExplainer" contrasting "The Common Myth" vs "The Dirty Truth / Real Mechanism".
@@ -144,6 +145,12 @@ Output MUST be strictly valid JSON matching this schema:
       }
     }
   ],
+  "reelScript": {
+    "hook": "Why do 95 percent of street drug dealers still live with their moms?",
+    "myth": "People assume selling contraband is an instant ticket to fast, untaxed riches.",
+    "twist": "In reality, it runs like a ruthless corporate pyramid where foot soldiers earn three dollars an hour while taking all the risk.",
+    "razor": "Whenever thousands want one top seat, the bottom gets exploited. Save this."
+  },
   "caption": "Full Instagram caption text..."
 }
 `;
