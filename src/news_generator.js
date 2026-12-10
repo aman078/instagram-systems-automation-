@@ -17,16 +17,12 @@ Core Rules:
 2. ZERO ACADEMIC JARGON:
    - Strictly BANNED words: "macroeconomic", "equilibrium", "systemic disruption", "percolation", "geopolitical framework", "synergy".
    - Use concrete street-level language: money, ships, factories, price tags, secret cartels, and absurd shortages.
-3. 5-Slide Investigative Structure:
-   - Slide 1: THE VIRAL CHOKEPOINT COVER. Must include "chokepointCard":
-     - "headlineTag": e.g. "🔴 FORENSIC CHOKEPOINT REPORT"
-     - "officialStory": "The mainstream news headline or public excuse..."
-     - "dirtyReality": "The hidden monopoly, cartel squeeze, or dirty secret behind it..."
-     - "footnote": "The single sentence that explains who actually controls the supply."
-   - Slide 2: THE HIDDEN MONOPOLY (The single factory, country, or corporation that controls the entire bottleneck).
-   - Slide 3: THE UNSEEN TAX (A 3-step chain reaction showing how prices jump on regular people: 1. The Bottleneck 2. The Panic Squeeze 3. The Wallet Shock).
-   - Slide 4: WHO GETS RICH (The specific traders, hedge funds, or state cartels quietly profiting billions).
-   - Slide 5: THE STREET RAZOR (1 memorable mental razor for predicting supply chain realities before the news).
+3. 5-Slide Investigative Structure (EVERY slide MUST follow these exact keys!):
+   - Slide 1: THE VIRAL CHOKEPOINT COVER. Must include "title", "subtitle", and "chokepointCard".
+   - Slide 2: THE HIDDEN MONOPOLY. Must include "title", "subtitle", and "points" (array of 3 crisp punchy strings under 14 words each).
+   - Slide 3: THE UNSEEN TAX. Must include "title", "subtitle", "diagram" (with "steps" array of 3 objects), and "takeaway" ({ "label": "...", "text": "..." }).
+   - Slide 4: WHO GETS RICH. Must include "title", "subtitle", and "points" (array of 3 crisp punchy strings naming specific winners, prices, or numbers).
+   - Slide 5: THE STREET RAZOR. Must include "title", "points" (array of 2-3 practical rules), and "takeaway" ({ "label": "THE STREET RAZOR", "text": "..." }).
 
 Slide 1 Chokepoint Card Format:
 - "chokepointCard": {
@@ -60,12 +56,80 @@ Instagram Caption:
 - Call to action: "Save this post to sharpen your global lens."
 - 4-5 unique, specific hashtags tailored strictly to this specific chokepoint.
 
-Output MUST be strictly valid JSON matching this schema:
+Output MUST be strictly valid JSON matching this EXACT 5-slide schema:
 {
   "category": "GLOBAL SCANDALS & CHOKEPOINTS",
   "topic": "The Russian Titanium Flight Chokepoint",
   "handle": "@systems.thinking.lab",
-  "slides": [ ... 5 slides as specified above ... ],
+  "slides": [
+    {
+      "tag": "🔴 FORENSIC CHOKEPOINT",
+      "title": "Why Boeing Planes Cannot Fly Without Russia",
+      "subtitle": "How one quiet metal monopoly controls commercial aviation.",
+      "chokepointCard": {
+        "left": {
+          "badge": "The Official Headline",
+          "icon": "📺",
+          "text": "Western aerospace giants have fully diversified away from Russian metals."
+        },
+        "right": {
+          "badge": "The Dirty Chokepoint",
+          "icon": "🕵️",
+          "text": "One Russian state plant still supplies 40% of landing gear titanium."
+        },
+        "footnote": "Airbus and Boeing quietly requested sanctions carve-outs just to build jets."
+      }
+    },
+    {
+      "tag": "🏭 THE HIDDEN MONOPOLY",
+      "title": "One Foundry Controls The Sky",
+      "subtitle": "Extreme manufacturing concentration nobody reports.",
+      "points": [
+        "Titanium Forging Takes Decades: Only two presses on earth stamp widebody landing gear.",
+        "Zero Fast Substitutes: Switching certified aerospace suppliers requires 5+ years of safety testing.",
+        "The Quiet Carve-Out: Governments banned Russian oil, yet quietly exempted Russian titanium."
+      ]
+    },
+    {
+      "tag": "🔄 THE UNSEEN TAX",
+      "title": "How A Metal Bottleneck Hits Your Ticket",
+      "subtitle": "Follow the squeeze from foundry to boarding pass.",
+      "diagram": {
+        "badge": "🔄 THE UNSEEN PRICING SQUEEZE",
+        "steps": [
+          { "icon": "🚢", "label": "Step 1 • The Chokepoint", "title": "Export bans hit single specialized metal plant" },
+          { "icon": "📈", "label": "Step 2 • The Panic Bid", "title": "Airlines hoard spare parts, tripling spot prices" },
+          { "icon": "💳", "label": "Step 3 • The Checkout Shock", "title": "Maintenance delays and airfares jump permanently" }
+        ]
+      },
+      "takeaway": {
+        "label": "The Bottleneck Law",
+        "text": "A billion-dollar jet cannot fly without one $500 forged bolt."
+      }
+    },
+    {
+      "tag": "💰 WHO GETS RICH",
+      "title": "Who Cashes In On The Squeeze",
+      "subtitle": "Tracing the billions captured behind closed doors.",
+      "points": [
+        "Middleman Brokers: Dubai and Kazakh metal traders skim 35% margins relabeling ingots.",
+        "State Monopolies: VSMPO-AVISMA commands record pricing despite public boycotts.",
+        "Aftermarket Scrapyards: Old desert planes get stripped for used bolts at 5x retail price."
+      ]
+    },
+    {
+      "tag": "🗡️ THE STREET RAZOR",
+      "title": "Spot The Real Power",
+      "points": [
+        "Ignore consumer brands—trace the boring irreplaceable raw input.",
+        "When politicians silently exempt an import from sanctions, you found the true chokepoint."
+      ],
+      "takeaway": {
+        "label": "THE STREET RAZOR",
+        "text": "Whoever owns the narrowest pipe collects the silent toll on everyone."
+      }
+    }
+  ],
   "reelScript": {
     "hook": "Wait—did you know almost half of commercial planes rely on one Russian company to fly?",
     "myth": "Headlines make global airline supply chains look endlessly diversified.",
@@ -126,6 +190,28 @@ function cleanJsonText(raw) {
   return cleaned;
 }
 
+function normalizeNewsCarouselData(data) {
+  if (!data || !Array.isArray(data.slides)) return data;
+  for (const slide of data.slides) {
+    if (!slide.points || !Array.isArray(slide.points) || slide.points.length === 0) {
+      const alt = slide.bullets || slide.facts || slide.keyPoints || slide.items || slide.rules;
+      if (Array.isArray(alt) && alt.length > 0) {
+        slide.points = alt.map(x => typeof x === 'string' ? x : (x?.text || x?.title || JSON.stringify(x)));
+      } else if (typeof slide.body === 'string' || typeof slide.content === 'string' || typeof slide.text === 'string') {
+        const rawText = slide.body || slide.content || slide.text;
+        slide.points = rawText.split(/(?<=[.!?])\s+/).filter(Boolean).slice(0, 3);
+      }
+    }
+    if (!slide.takeaway && (slide.shockwave || slide.razor || slide.mentalModel)) {
+      slide.takeaway = {
+        label: 'System Law',
+        text: slide.shockwave || slide.razor || slide.mentalModel
+      };
+    }
+  }
+  return data;
+}
+
 export async function generateNewsCarouselData(customHeadline = null) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
@@ -183,7 +269,7 @@ export async function generateNewsCarouselData(customHeadline = null) {
       ]);
 
       const responseText = response.response.text();
-      const carouselData = JSON.parse(cleanJsonText(responseText));
+      const carouselData = normalizeNewsCarouselData(JSON.parse(cleanJsonText(responseText)));
 
       if (!carouselData.handle) {
         carouselData.handle = process.env.INSTAGRAM_HANDLE || '@systems.thinking.lab';

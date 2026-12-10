@@ -15,6 +15,22 @@ function stripTags(str) {
   return String(str || '').replace(/<[^>]+>/g, '').trim();
 }
 
+function extractPoints(slide) {
+  if (!slide) return [];
+  if (Array.isArray(slide.points) && slide.points.length > 0) {
+    return slide.points.map(p => typeof p === 'string' ? p : (p?.text || p?.title || '')).filter(Boolean);
+  }
+  const alt = slide.bullets || slide.facts || slide.keyPoints || slide.items || slide.rules;
+  if (Array.isArray(alt) && alt.length > 0) {
+    return alt.map(p => typeof p === 'string' ? p : (p?.text || p?.title || '')).filter(Boolean);
+  }
+  const raw = slide.body || slide.content || slide.summary || slide.text || slide.shockwave;
+  if (typeof raw === 'string' && raw.trim()) {
+    return raw.split(/(?<=[.!?])\s+/).filter(Boolean).slice(0, 3);
+  }
+  return [];
+}
+
 function formatHeadlineWithAccent(title) {
   const clean = String(title || '').trim();
   const words = clean.split(/\s+/);
@@ -220,7 +236,7 @@ function buildSlideBodyHtml(slideIdx, slide, carouselData, archetype, theme) {
     const rightBadge = se.right?.badge || 'THE REALITY';
     const rightText = se.right?.text || 'Hidden incentives flip the outcome.';
 
-    const bullets = (slide.points || []).slice(0, 3).map((pt, idx) => `
+    const bullets = extractPoints(slide).slice(0, 3).map((pt, idx) => `
       <div class="mono-row">
         <span class="mono-num">0${idx + 1}</span>
         <span class="mono-text">${escapeHtml(stripTags(pt))}</span>
@@ -276,7 +292,7 @@ function buildSlideBodyHtml(slideIdx, slide, carouselData, archetype, theme) {
 
   // SLIDE 4: Forensic Proof Scale Bars
   if (slideIdx === 3) {
-    const points = (slide.points || []).slice(0, 3);
+    const points = extractPoints(slide).slice(0, 3);
     const widths = [92, 68, 46];
     const proofCards = points.map((pt, idx) => `
       <div class="proof-card">
@@ -299,8 +315,9 @@ function buildSlideBodyHtml(slideIdx, slide, carouselData, archetype, theme) {
   }
 
   // SLIDE 5: Gallery Minimalist Razor & Horizon Orb
-  const razor = slide.takeaway?.text || stripTags((slide.points || [])[0]) || 'Follow the hidden incentives.';
-  const pts = (slide.points || []).slice(0, 3).map(pt => `
+  const slide5Points = extractPoints(slide);
+  const razor = slide.takeaway?.text || slide.shockwave || slide.razor || stripTags(slide5Points[0]) || slide.subtitle || 'Follow the hidden incentives.';
+  const pts = slide5Points.slice(0, 3).map(pt => `
     <div class="closing-point"><span>—</span> ${escapeHtml(stripTags(pt))}</div>
   `).join('');
 
