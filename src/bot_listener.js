@@ -146,14 +146,14 @@ async function main() {
         let result;
         if (cloudRecord && cloudRecord.cdnUrls && cloudRecord.cdnUrls.length) {
           console.log(`Publishing from CDN URLs: ${cloudRecord.cdnUrls.length} images`);
-          result = await publisher.publishFromUrls(cloudRecord.cdnUrls, cloudRecord.caption);
+          result = await publisher.publishFromUrls(cloudRecord.cdnUrls, cloudRecord.caption, { force: true });
         } else {
           const caption = fs.readFileSync(captionPath, 'utf8');
           const files = fs.readdirSync(outputDir)
             .filter(f => f.startsWith('slide_') && f.endsWith('.png'))
             .sort()
             .map(f => path.join(outputDir, f));
-          result = await publisher.publishCarousel(files, caption);
+          result = await publisher.publishCarousel(files, caption, { force: true });
         }
 
         if (result.success) {
@@ -196,7 +196,7 @@ async function main() {
         }
 
         await telegram.sendMessage('🚀 Uploading Reel directly to Meta edge via rupload & awaiting transcode (5-15s)...');
-        const result = await publisher.publishReel(reelPath, caption);
+        const result = await publisher.publishReel(reelPath, caption, { force: true });
 
         // Sync to git in background for record
         try {
@@ -391,24 +391,35 @@ async function main() {
         fs.mkdirSync(path.dirname(cloudStagingPath), { recursive: true });
         fs.writeFileSync(cloudStagingPath, JSON.stringify(db, null, 2), 'utf8');
 
-        // 3. If Autopilot is ON, auto-publish Reel directly to Instagram!
+        // 3. If Autopilot is ON, auto-publish Reel directly to Instagram (unless safety cooldown hits)
+        let published = false;
         if (autopilot && reelPath && fs.existsSync(reelPath)) {
-          await telegram.sendMessage('🚀 Autopilot Active: Uploading Kinetic Reel directly to Instagram reels feed...');
-          const result = await publisher.publishReel(reelPath, carouselData.caption);
-
-          // Sync git in background
+          await telegram.sendMessage('🚀 Autopilot Active: Uploading Dan Koe Reel directly to Instagram reels feed...');
           try {
-            const repoDir = path.join(__dirname, '..');
-            execSync(`git add -f "output/${manifestKey}/reel.mp4"`, { cwd: repoDir });
-            execSync(`git commit -m "feat: staged reel for ${manifestKey} [skip ci]"`, { cwd: repoDir });
-            execSync(`git push origin main`, { cwd: repoDir });
-          } catch (e) {}
+            const result = await publisher.publishReel(reelPath, carouselData.caption);
 
-          // Deliver readable slides to Telegram with LIVE confirmation
-          await telegram.sendCarouselPreview(files, carouselData.caption, carouselData.topic, manifestKey, cdnUrls, true, result.postId);
-          console.log(`✅ Autopilot successfully published Reel and pushed readable slides to Telegram!`);
-        } else {
-          // Deliver readable slides to Telegram with 1-click publish buttons
+            // Sync git in background
+            try {
+              const repoDir = path.join(__dirname, '..');
+              execSync(`git add -f "output/${manifestKey}/reel.mp4"`, { cwd: repoDir });
+              execSync(`git commit -m "feat: staged reel for ${manifestKey} [skip ci]"`, { cwd: repoDir });
+              execSync(`git push origin main`, { cwd: repoDir });
+            } catch (e) {}
+
+            // Deliver readable slides to Telegram with LIVE confirmation
+            await telegram.sendCarouselPreview(files, carouselData.caption, carouselData.topic, manifestKey, cdnUrls, true, result.postId);
+            console.log(`✅ Autopilot successfully published Reel and pushed readable slides to Telegram!`);
+            published = true;
+          } catch (pubErr) {
+            if (pubErr.message.includes('COOLDOWN_ACTIVE')) {
+              await telegram.sendMessage(`⏳ <b>Safety Cooldown Active</b>\n\n${pubErr.message}\n\nYour Dan Koe Reel & slides are ready below — tap <b>🚀 Publish Reel to Instagram</b> to override and post now:`, { parse_mode: 'HTML' });
+            } else {
+              await telegram.sendMessage(`⚠️ Direct auto-publish paused: ${pubErr.message}\n\nTap below to publish manually:`);
+            }
+          }
+        }
+        if (!published) {
+          // Deliver readable slides to Telegram with 1-click publish buttons (override cooldown on tap)
           await telegram.sendCarouselPreview(files, carouselData.caption, carouselData.topic, manifestKey, cdnUrls, false);
         }
       } catch (err) {
