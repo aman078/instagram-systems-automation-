@@ -67,9 +67,9 @@ Output MUST be strictly valid JSON matching this schema:
   "handle": "@systems.thinking.lab",
   "slides": [ ... 5 slides as specified above ... ],
   "reelScript": {
-    "hook": "Almost half of commercial airplanes rely on one Russian state company to fly.",
-    "myth": "Mainstream headlines make aerospace supply chains look endlessly diversified.",
-    "twist": "In reality, a single titanium foundry controls critical landing gear forgings, forcing airlines to pay extreme hidden markups.",
+    "hook": "Wait—did you know almost half of commercial planes rely on one Russian company to fly?",
+    "myth": "Headlines make global airline supply chains look endlessly diversified.",
+    "twist": "Turns out, a single titanium foundry controls critical landing gear forgings, letting them charge extreme markups!",
     "razor": "Whoever owns the quiet bottleneck sets the final price tag. Save this."
   },
   "caption": "Full Instagram caption text..."

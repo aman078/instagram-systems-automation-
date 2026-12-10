@@ -359,7 +359,7 @@ function buildScenePayloads(carouselData) {
  * 1. Separate timed visual scenes (Hook -> Myth -> Dirty Reality -> Street Razor)
  * 2. Smooth 2x-supersampled Ken Burns zoom & snappy xfade scene transitions
  * 3. Frame-accurate kinetic phrase subtitles burned in from Edge-TTS SRT timing
- * 4. Normalized Christopher neural narration + warm atmospheric backing pad
+ * 4. Normalized Emma expressive narration + warm atmospheric backing pad
  *
  * @param {Object} carouselData Structured concept/news data
  * @param {string} outputDir Destination directory for assets & reel.mp4
@@ -405,9 +405,10 @@ export async function buildKineticReel(carouselData, outputDir) {
     const { duration } = await generateVoiceover(
       sc.script,
       sc.audioPath,
-      'en-US-ChristopherNeural',
+      'en-US-EmmaMultilingualNeural',
       sc.srtPath,
-      '+10%'
+      '+5%',
+      '+2Hz'
     );
     sc.spokenDuration = duration;
     // Pad 0.18s between scenes so cuts breathe cleanly
@@ -464,7 +465,7 @@ export async function buildKineticReel(carouselData, outputDir) {
     `[6:a]apad=pad_dur=0.18,atrim=0:${s3.slotDuration}[a2]`,
     `[7:a]apad=pad_dur=0.50,atrim=0:${Number((s4.slotDuration + 0.30).toFixed(2))}[a3]`,
     `[a0][a1][a2][a3]concat=n=4:v=0:a=1[voxraw]`,
-    `[voxraw]loudnorm=I=-15:TP=-1.5:LRA=9[vox]`,
+    `[voxraw]highpass=f=70,equalizer=f=210:t=q:w=1.2:g=2.5,equalizer=f=3100:t=q:w=1.4:g=-2.5,acompressor=threshold=-18dB:ratio=2.2:attack=12:release=160,volume=1.45[vox]`,
     `aevalsrc=0.028*sin(2*PI*65.41*t)+0.018*sin(2*PI*98.00*t)+0.012*sin(2*PI*130.81*t)*(0.6+0.4*sin(2*PI*0.4*t)):s=48000:d=${totalVideoDur}:c=stereo,lowpass=f=320,afade=t=in:ss=0:d=0.6,afade=t=out:st=${Math.max(0.5, totalVideoDur - 0.8).toFixed(2)}:d=0.8[amb]`,
     `[vox][amb]amix=inputs=2:duration=longest:dropout_transition=0.3[aout]`
   ].join('; ');

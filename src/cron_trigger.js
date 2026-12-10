@@ -7,7 +7,7 @@ import { renderCarousel } from './renderer.js';
 import { TelegramNotifier } from './telegram.js';
 import { uploadToPublicCDN, InstagramPublisher } from './publisher.js';
 import { buildReelFromSlides } from './reel_renderer.js';
-import { buildKineticReel } from './kinetic_reel_renderer.js';
+import { buildDanKoeReel } from './dankoe_reel_renderer.js';
 import { saveThreadsPack } from './threads_adapter.js';
 
 dotenv.config();
@@ -59,9 +59,9 @@ async function runScheduledPost() {
     const files = await renderCarousel(carouselData, outputDir);
     saveThreadsPack(carouselData, outputDir);
 
-    // 2b. Render High-Impact 4-Scene Animated Reel with Neural Voiceover & Synced Captions
-    console.log('🎬 Rendering 4-scene animated voiceover Reel (1080x1920)...');
-    await buildKineticReel(carouselData, outputDir);
+    // 2b. Render Dan Koe-style Minimalist Vector Animated Reel with Emma Voiceover
+    console.log('🎬 Rendering Dan Koe vector Reel (1080x1920)...');
+    await buildDanKoeReel(carouselData, outputDir);
 
     // 3. Stage slides immediately to public CDN
     console.log('☁️ Staging slides to CDN...');

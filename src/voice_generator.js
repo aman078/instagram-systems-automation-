@@ -31,16 +31,26 @@ export function probeAudioDuration(audioPath, fallback = 4.0) {
 
 /**
  * Generates natural cinematic voiceover using Microsoft Edge Neural TTS.
+ * Defaults to en-US-EmmaMultilingualNeural (cheerful, clear, curious conversational narrator)
+ * with bright expressive pacing.
  * Completely free, zero API key required, infinite quota.
  *
  * @param {string} text The narration script to speak
  * @param {string} outputPath Destination path for the .mp3 file
- * @param {string} voice Neural voice model (default: en-US-ChristopherNeural)
+ * @param {string} voice Neural voice model (default: en-US-EmmaMultilingualNeural)
  * @param {string|null} subtitlePath Optional .srt/.vtt path for timed captions
- * @param {string} rate Speech rate adjustment (default '+10%' for crisp Reels pacing)
+ * @param {string} rate Speech rate adjustment (default '+5%' for natural curious flow)
+ * @param {string} pitch Pitch adjustment (default '+2Hz' for bright energy)
  * @returns {Promise<{ path: string, duration: number, subtitlePath: string|null }>}
  */
-export async function generateVoiceover(text, outputPath, voice = 'en-US-ChristopherNeural', subtitlePath = null, rate = '+8%') {
+export async function generateVoiceover(
+  text,
+  outputPath,
+  voice = 'en-US-EmmaMultilingualNeural',
+  subtitlePath = null,
+  rate = '+5%',
+  pitch = '+2Hz'
+) {
   const cleanText = sanitizeSpeechText(text);
   const outDir = path.dirname(outputPath);
   if (!fs.existsSync(outDir)) {
@@ -50,12 +60,13 @@ export async function generateVoiceover(text, outputPath, voice = 'en-US-Christo
   const escapedText = cleanText.replace(/"/g, '\\"');
   const subFlag = subtitlePath ? ` --write-subtitles "${subtitlePath}"` : '';
   const rateFlag = rate ? ` --rate=${rate}` : '';
+  const pitchFlag = pitch ? ` --pitch=${pitch}` : '';
 
   const candidates = [
-    `edge-tts --voice ${voice}${rateFlag} --text "${escapedText}" --write-media "${outputPath}"${subFlag}`,
-    `python3 -m edge_tts --voice ${voice}${rateFlag} --text "${escapedText}" --write-media "${outputPath}"${subFlag}`,
-    `python -m edge_tts --voice ${voice}${rateFlag} --text "${escapedText}" --write-media "${outputPath}"${subFlag}`,
-    `py -m edge_tts --voice ${voice}${rateFlag} --text "${escapedText}" --write-media "${outputPath}"${subFlag}`
+    `edge-tts --voice ${voice}${rateFlag}${pitchFlag} --text "${escapedText}" --write-media "${outputPath}"${subFlag}`,
+    `python3 -m edge_tts --voice ${voice}${rateFlag}${pitchFlag} --text "${escapedText}" --write-media "${outputPath}"${subFlag}`,
+    `python -m edge_tts --voice ${voice}${rateFlag}${pitchFlag} --text "${escapedText}" --write-media "${outputPath}"${subFlag}`,
+    `py -m edge_tts --voice ${voice}${rateFlag}${pitchFlag} --text "${escapedText}" --write-media "${outputPath}"${subFlag}`
   ];
 
   console.log(`🎙️ [VoiceGenerator] Synthesizing voiceover (${voice})...`);

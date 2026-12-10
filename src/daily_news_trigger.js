@@ -7,7 +7,7 @@ import { renderNewsCarousel } from './news_renderer.js';
 import { TelegramNotifier } from './telegram.js';
 import { uploadToPublicCDN, InstagramPublisher } from './publisher.js';
 import { isAutopilotEnabled } from './cron_trigger.js';
-import { buildKineticReel } from './kinetic_reel_renderer.js';
+import { buildDanKoeReel } from './dankoe_reel_renderer.js';
 import { saveThreadsPack } from './threads_adapter.js';
 
 dotenv.config();
@@ -45,9 +45,9 @@ async function runDailyNewsPost() {
     const files = await renderNewsCarousel(carouselData, outputDir);
     saveThreadsPack(carouselData, outputDir);
 
-    // 2b. Render 4-scene animated vertical Reel (1080x1920) for Explore & Reels discovery
+    // 2b. Render Dan Koe vector animated vertical Reel (1080x1920)
     try {
-      await buildKineticReel(carouselData, outputDir);
+      await buildDanKoeReel(carouselData, outputDir);
     } catch (reelErr) {
       console.warn('⚠️ Reel generation skipped:', reelErr.message);
     }

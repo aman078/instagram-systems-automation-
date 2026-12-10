@@ -150,7 +150,7 @@ export class TelegramNotifier {
 
     formData.append('video', blob, 'reel.mp4');
     formData.append('chat_id', this.chatId);
-    formData.append('caption', `🎬 <b>NEW CINEMATIC REEL PREVIEW</b>\n\n📌 <b>Topic:</b> ${topic}\n🎙️ <i>Narrated by Christopher (Neural Voice) + Sub-bass Ambient Bed</i>\n📐 <i>1080x1920 Vertical Full-Screen Canvas</i>\n\nTap play above to preview the video and voiceover.`);
+    formData.append('caption', `🎬 <b>NEW ANIMATED REEL PREVIEW</b>\n\n📌 <b>Topic:</b> ${topic}\n🎙️ <i>Narrated by Emma (Expressive Neural Voice)</i>\n📐 <i>1080x1920 Dan Koe Vector Motion</i>\n\nTap play above to preview the animation and voiceover.`);
     formData.append('parse_mode', 'HTML');
 
     const videoRes = await fetch(`${this.apiUrl}/sendVideo`, {

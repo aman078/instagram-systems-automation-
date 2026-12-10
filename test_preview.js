@@ -2,7 +2,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { execSync } from 'child_process';
 import { generateCarouselData } from './src/generator.js';
-import { buildKineticReel } from './src/kinetic_reel_renderer.js';
+import { buildDanKoeReel } from './src/dankoe_reel_renderer.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -17,9 +17,9 @@ async function runTest() {
   const carouselData = await generateCarouselData();
   console.log(`Topic: "${carouselData.topic}"\n`);
 
-  // 2. Compile full Reel with voiceover and audiobed
+  // 2. Compile full Dan Koe vector animated Reel with Emma narration
   const outDir = path.join(__dirname, 'output', 'preview_reel');
-  const reelPath = await buildKineticReel(carouselData, outDir);
+  const reelPath = await buildDanKoeReel(carouselData, outDir);
 
   console.log('\n======================================================');
   console.log('🎉 REEL GENERATED SUCCESSFULLY!');

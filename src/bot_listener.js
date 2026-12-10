@@ -10,7 +10,7 @@ import { renderCarousel } from './renderer.js';
 import { generateNewsCarouselData } from './news_generator.js';
 import { renderNewsCarousel } from './news_renderer.js';
 import { buildReelFromSlides } from './reel_renderer.js';
-import { buildKineticReel } from './kinetic_reel_renderer.js';
+import { buildDanKoeReel } from './dankoe_reel_renderer.js';
 import { generateCommentRadar, formatRadarTelegramMessage } from './comment_radar.js';
 import { saveThreadsPack, formatThreadsTelegramMessage } from './threads_adapter.js';
 
@@ -291,9 +291,9 @@ async function main() {
         const files = await renderNewsCarousel(carouselData, outputDir);
         saveThreadsPack(carouselData, outputDir);
 
-        // Compile 4-scene animated Kinetic Reel with synced subtitles
+        // Compile Dan Koe minimalist vector animated Reel with Emma narration
         try {
-          await buildKineticReel(carouselData, outputDir);
+          await buildDanKoeReel(carouselData, outputDir);
         } catch (reelErr) {
           console.warn('⚠️ Reel build note:', reelErr.message);
         }
@@ -368,8 +368,8 @@ async function main() {
         const files = await renderCarousel(carouselData, outputDir);
         const { pack: threadsPack } = saveThreadsPack(carouselData, outputDir);
 
-        // 2. Render 4-scene animated Kinetic Reel for Instagram
-        const reelPath = await buildKineticReel(carouselData, outputDir);
+        // 2. Render Dan Koe minimalist vector animated Reel with Emma voiceover
+        const reelPath = await buildDanKoeReel(carouselData, outputDir);
 
         const cdnUrls = [];
         for (const f of files) {
