@@ -1,7 +1,9 @@
 import fs from 'fs';
 import path from 'path';
+import { execSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
+import { getFFmpegPath } from './reel_renderer.js';
 dotenv.config();
 
 const __filename = fileURLToPath(import.meta.url);
@@ -205,25 +207,61 @@ export class InstagramPublisher {
     const isLocalFile = fs.existsSync(videoTarget);
     let containerId = null;
 
+    // Auto-prepare crisp 4:5 JPEG Reel cover from companion slide_1.png so profile grid & Reels tab look editorial
+    let coverUrl = options.coverUrl || null;
+    if (!coverUrl && isLocalFile) {
+      try {
+        const dir = path.dirname(videoTarget);
+        const slide1Png = path.join(dir, 'slide_1.png');
+        const coverJpg = path.join(dir, 'cover.jpg');
+        if (fs.existsSync(slide1Png)) {
+          const ffmpeg = getFFmpegPath();
+          execSync(`"${ffmpeg}" -y -i "${slide1Png}" -vf "scale=1080:1350" -q:v 2 "${coverJpg}"`, { stdio: 'pipe' });
+          if (fs.existsSync(coverJpg)) {
+            coverUrl = await uploadToPublicCDN(coverJpg);
+            console.log(`🖼️ Uploaded 4:5 JPEG Reel cover: ${coverUrl}`);
+          }
+        }
+      } catch (coverErr) {
+        console.warn('⚠️ Custom Reel cover prep skipped (falling back to thumb_offset):', coverErr.message);
+      }
+    }
+
     if (isLocalFile) {
       const fileBuffer = fs.readFileSync(videoTarget);
       console.log(`🎬 Initializing Direct Resumable Reel container (${fileBuffer.length} bytes)...`);
 
       // 1. Initialize session on graph.facebook.com
       const initUrl = `${this.baseUrl}/${this.accountId}/media`;
-      const initRes = await fetch(initUrl, {
+      const bodyParams = {
+        upload_type: 'resumable',
+        media_type: 'REELS',
+        caption: caption,
+        share_to_feed: 'true',
+        thumb_offset: String(options.thumbOffset || 1500),
+        access_token: this.accessToken
+      };
+      if (coverUrl) {
+        bodyParams.cover_url = coverUrl;
+      }
+
+      let initRes = await fetch(initUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({
-          upload_type: 'resumable',
-          media_type: 'REELS',
-          caption: caption,
-          share_to_feed: 'true',
-          access_token: this.accessToken
-        })
+        body: new URLSearchParams(bodyParams)
       });
 
-      const initData = await initRes.json();
+      let initData = await initRes.json();
+      if (!initData.id && coverUrl) {
+        console.warn(`⚠️ Meta rejected cover_url (${JSON.stringify(initData)}), retrying with thumb_offset only...`);
+        delete bodyParams.cover_url;
+        initRes = await fetch(initUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams(bodyParams)
+        });
+        initData = await initRes.json();
+      }
       if (!initData.id) {
         throw new Error(`Failed to initialize Reel container: ${JSON.stringify(initData)}`);
       }

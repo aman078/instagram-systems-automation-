@@ -487,7 +487,7 @@ function renderSeesawParadox(sceneIdx, localT, sceneDur, globalT) {
 function drawTopHeadline(sceneIdx, localT, sceneDur) {
   const sceneTitles = PAYLOAD.sceneTitles;
   const text = sceneTitles[sceneIdx - 1] || '';
-  const ep = easeOutCubic(clamp01(localT * 2.3));
+  const ep = sceneIdx === 1 ? 1 : easeOutCubic(clamp01(localT * 2.3));
   const fadeOut = sceneIdx < 4 ? clamp01((sceneDur - localT) / 0.22) : 1;
   const ySlide = lerp(26, 0, ep);
 
@@ -566,8 +566,8 @@ window.renderAtFrame = function(frameIdx) {
 
   drawTopHeadline(sceneIdx, localT, activeDur);
 
-  // Subtle camera breath + cross-dissolve around scene ends
-  const sceneFadeIn = easeOutCubic(clamp01(localT / 0.22));
+  // Subtle camera breath + cross-dissolve (Scene 1 starts crisp on Frame 0 so thumbnail/hook never starts black)
+  const sceneFadeIn = sceneIdx === 1 ? 1 : easeOutCubic(clamp01(localT / 0.22));
   const sceneFadeOut = sceneIdx < 4 ? clamp01((activeDur - localT) / 0.20) : 1;
   const camScale = 1 + 0.032 * clamp01(localT / Math.max(1, activeDur));
 
@@ -577,14 +577,15 @@ window.renderAtFrame = function(frameIdx) {
   ctx.scale(camScale, camScale);
   ctx.translate(-540, -890);
 
+  const geoT = sceneIdx === 1 ? localT + 0.55 : localT;
   if (PAYLOAD.archetype === 'pyramid_funnel') {
-    renderPyramidFunnel(sceneIdx, localT, activeDur, globalT);
+    renderPyramidFunnel(sceneIdx, geoT, activeDur, globalT);
   } else if (PAYLOAD.archetype === 'chokepoint_network') {
-    renderChokepointNetwork(sceneIdx, localT, activeDur, globalT);
+    renderChokepointNetwork(sceneIdx, geoT, activeDur, globalT);
   } else if (PAYLOAD.archetype === 'seesaw_paradox') {
-    renderSeesawParadox(sceneIdx, localT, activeDur, globalT);
+    renderSeesawParadox(sceneIdx, geoT, activeDur, globalT);
   } else {
-    renderBackfireLoop(sceneIdx, localT, activeDur, globalT);
+    renderBackfireLoop(sceneIdx, geoT, activeDur, globalT);
   }
   ctx.restore();
 
