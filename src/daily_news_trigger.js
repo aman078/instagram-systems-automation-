@@ -3,7 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import { generateNewsCarouselData } from './news_generator.js';
-import { renderNewsCarousel } from './news_renderer.js';
+import { renderDanKoeCarousel } from './dankoe_carousel_renderer.js';
 import { TelegramNotifier } from './telegram.js';
 import { uploadToPublicCDN, InstagramPublisher } from './publisher.js';
 import { isAutopilotEnabled } from './cron_trigger.js';
@@ -41,8 +41,8 @@ async function runDailyNewsPost() {
     const manifestKey = `news_${timestamp}_${safeTitle}`;
     const outputDir = path.join(__dirname, '..', 'output', manifestKey);
 
-    console.log(`🎨 Rendering news slides to: ${outputDir}`);
-    const files = await renderNewsCarousel(carouselData, outputDir);
+    console.log(`🎨 Rendering Dan Koe news slides to: ${outputDir}`);
+    const files = await renderDanKoeCarousel(carouselData, outputDir);
     saveThreadsPack(carouselData, outputDir);
 
     // 2b. Render Dan Koe vector animated vertical Reel (1080x1920)

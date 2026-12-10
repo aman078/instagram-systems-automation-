@@ -6,9 +6,8 @@ import dotenv from 'dotenv';
 import { TelegramNotifier } from './telegram.js';
 import { InstagramPublisher, uploadToPublicCDN } from './publisher.js';
 import { generateCarouselData } from './generator.js';
-import { renderCarousel } from './renderer.js';
+import { renderDanKoeCarousel } from './dankoe_carousel_renderer.js';
 import { generateNewsCarouselData } from './news_generator.js';
-import { renderNewsCarousel } from './news_renderer.js';
 import { buildReelFromSlides } from './reel_renderer.js';
 import { buildDanKoeReel } from './dankoe_reel_renderer.js';
 import { generateCommentRadar, formatRadarTelegramMessage } from './comment_radar.js';
@@ -288,7 +287,7 @@ async function main() {
         const manifestKey = `news_${timestamp}_${safeTitle}`;
         const outputDir = path.join(__dirname, '..', 'output', manifestKey);
 
-        const files = await renderNewsCarousel(carouselData, outputDir);
+        const files = await renderDanKoeCarousel(carouselData, outputDir);
         saveThreadsPack(carouselData, outputDir);
 
         // Compile Dan Koe minimalist vector animated Reel with Emma narration
@@ -364,8 +363,8 @@ async function main() {
         // Save caption
         fs.writeFileSync(path.join(outputDir, 'caption.txt'), carouselData.caption, 'utf8');
 
-        // 1. Render readable carousel slides + save Threads cross-post pack
-        const files = await renderCarousel(carouselData, outputDir);
+        // 1. Render Dan Koe dark vector carousel slides + save Threads cross-post pack
+        const files = await renderDanKoeCarousel(carouselData, outputDir);
         const { pack: threadsPack } = saveThreadsPack(carouselData, outputDir);
 
         // 2. Render Dan Koe minimalist vector animated Reel with Emma voiceover

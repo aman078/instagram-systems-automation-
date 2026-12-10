@@ -3,7 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import { generateCarouselData } from './generator.js';
-import { renderCarousel } from './renderer.js';
+import { renderDanKoeCarousel } from './dankoe_carousel_renderer.js';
 import { TelegramNotifier } from './telegram.js';
 import { uploadToPublicCDN, InstagramPublisher } from './publisher.js';
 import { buildReelFromSlides } from './reel_renderer.js';
@@ -55,8 +55,8 @@ async function runScheduledPost() {
     const manifestKey = `${timestamp}_${safeTitle}`;
     const outputDir = path.join(__dirname, '..', 'output', manifestKey);
 
-    console.log(`🎨 Rendering slides to: ${outputDir}`);
-    const files = await renderCarousel(carouselData, outputDir);
+    console.log(`🎨 Rendering Dan Koe vector slides to: ${outputDir}`);
+    const files = await renderDanKoeCarousel(carouselData, outputDir);
     saveThreadsPack(carouselData, outputDir);
 
     // 2b. Render Dan Koe-style Minimalist Vector Animated Reel with Emma Voiceover

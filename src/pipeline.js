@@ -3,7 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import { generateCarouselData } from './generator.js';
-import { renderCarousel } from './renderer.js';
+import { renderDanKoeCarousel } from './dankoe_carousel_renderer.js';
 import { TelegramNotifier } from './telegram.js';
 import { InstagramPublisher } from './publisher.js';
 
@@ -131,8 +131,8 @@ async function main() {
   const safeTitle = carouselData.topic.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   const outputDir = path.join(__dirname, '..', 'output', `${timestamp}_${safeTitle}`);
 
-  console.log(`🎨 Rendering 5 vertical carousel slides into: ${outputDir}`);
-  const files = await renderCarousel(carouselData, outputDir);
+  console.log(`🎨 Rendering 5 vertical Dan Koe vector carousel slides into: ${outputDir}`);
+  const files = await renderDanKoeCarousel(carouselData, outputDir);
 
   console.log('\n✅ CAROUSEL GENERATION COMPLETE!');
   console.log(`📁 Slides saved in: ${outputDir}`);

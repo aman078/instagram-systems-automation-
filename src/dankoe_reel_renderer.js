@@ -17,13 +17,13 @@ export function pickVisualArchetype(carouselData) {
     carouselData.slides?.[0]?.selfExplainer?.right?.text
   ].join(' ').toLowerCase();
 
-  if (/(pyramid|gang|dealer|mafia|tournament|boss|corporate|luxury|burn|incinerat|monopoly|cartel|wage|ladder|rich)/.test(blob)) {
-    return 'pyramid_funnel';
-  }
-  if (/(chokepoint|supply|pipeline|factory|cable|titanium|sand|dredg|quartz|ship|canal|oil|grid|shortage|bottleneck)/.test(blob)) {
+  if (/\b(chokepoint|chokepoints|supply|pipeline|factory|cable|cables|titanium|sand|dredge|dredging|quartz|ship|canal|oil|grid|shortage|bottleneck|asml|monopoly)\b/.test(blob) && !/\b(gang|dealer|dealers|tournament|wage)\b/.test(blob)) {
     return 'chokepoint_network';
   }
-  if (/(auction|decoy|price|bid|status|watch|rolex|paradox|bias|ambiguity|risk|average|balance|trade)/.test(blob)) {
+  if (/\b(pyramid|gang|gangs|dealer|dealers|mafia|mafias|tournament|boss|corporate|luxury|burn|incinerate|cartel|cartels|wage|wages|ladder)\b/.test(blob)) {
+    return 'pyramid_funnel';
+  }
+  if (/\b(auction|decoy|price|bid|bidding|status|watch|rolex|paradox|bias|ambiguity|risk|average|balance|trade|countersignaling)\b/.test(blob)) {
     return 'seesaw_paradox';
   }
   return 'backfire_loop';
