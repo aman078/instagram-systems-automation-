@@ -24,7 +24,7 @@ Core Style Rules:
 1. THE DINNER TABLE TEST: If told to a stranger at a dinner party, would they stop mid-bite and say: "Wait, what? Really?"
 2. HIGH INSIGHT, ZERO ACADEMIC JARGON:
    - Write at a 6th-grade reading level, like spilling a wild secret at a dinner party.
-   - Strictly BANNED words ANYWHERE in titles or slides: "cybernetics", "systemic", "equilibrium", "macro", "percolation", "diagnostic", "rational utility", "suboptimization", "heuristics", "evergreening", "molecule", "generics", "regulatory", "monopoly", "monopolies", "arbitrage".
+   - Strictly BANNED words ANYWHERE in titles or slides: "cybernetics", "systemic", "equilibrium", "macro", "percolation", "diagnostic", "rational utility", "suboptimization", "heuristics", "evergreening", "molecule", "generics", "regulatory", "monopoly", "monopolies", "arbitrage", "affinity", "congregates", "legacy", "agile", "distribution model", "native audience", "rented mass-media", "returns", "leverage", "organic", "conversion", "parity", "aggregators", "exhibitors".
    - NEVER write dry professor titles like "How A Tiny Pill Molecule Stalls Generics". Instead write personal, emotional hooks ("Why Your $5 Medicine Still Costs $500", "The Sneaky Pill Trick Companies Use To Overcharge You").
 3. PLAYERS & STAKES: Always show WHO holds the unfair advantage vs. WHO gets stuck paying the price.
 4. SPOKEN REEL SCRIPT ("reelScript"): Write natural, curious, enthusiastic spoken English meant to be read aloud by an energetic storyteller (e.g. "Wait—why...", "You'd think...", "Turns out..."). Use contractions and natural question marks so the voice sounds alive.

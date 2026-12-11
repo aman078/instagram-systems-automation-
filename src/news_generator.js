@@ -21,9 +21,16 @@ CRITICAL VIRALITY, NAMING & FACTUALITY RULES:
 2. STRICT FACTUALITY (ZERO FAKE NUMBERS ABOUT REAL PEOPLE):
    - Use ONLY verified facts directly from the selected headline/summary for what the named person or brand actually did.
    - When explaining the money math or PR strategy, clearly frame industry-wide mechanics ("how celebrity D2C skincare margins work", "how dynamic ticket queues work") rather than inventing fake private numbers about a named individual.
-3. PAPARAZZI / KOFFEE-WITH-KARAN VOICE + ZERO PROFESSOR WORDS:
-   - Open like hot gossip ("Okay, wait—did you see what [Name/Brand] just pulled?", "Nobody's talking about the weirdest move in [Industry] this week...").
-   - BANNED textbook words: "macroeconomic", "equilibrium", "systemic", "geopolitical", "synergy", "arbitrage", "intermediation", "infrastructure", "monopoly", "evergreening", "regulatory".
+3. PAPARAZZI HOOK + 6TH-GRADE STREET-SMART TALK (ZERO MBA / TEXTBOOK WORDS!):
+   - Open like hot gossip ("Okay, wait—did you see what [Name/Brand] just pulled?", "Wait—why is nobody talking about what [Name/Brand] just did?").
+   - EVERY sentence across ALL 5 slides (especially Slide 5 Street Razor!) MUST sound like a smart friend explaining the hustle over chai/coffee—short everyday words anyone's 14-year-old cousin immediately gets!
+   - STRICTLY BANNED MBA / TEXTBOOK / LINKEDIN WORDS ANYWHERE: "affinity", "rented mass-media", "native audience", "congregates", "legacy", "agile", "distribution model", "returns", "leverage", "organic", "conversion", "parity", "monetize", "aggregators", "exhibitors", "outperforms", "macroeconomic", "equilibrium", "systemic", "geopolitical", "synergy", "arbitrage", "intermediation", "infrastructure", "monopoly", "evergreening", "regulatory", "diversified", "forged", "billions captured".
+   - TALK LIKE REAL PEOPLE:
+     * NEVER write: "Rented mass-media hype is dying; native audience affinity collects all the real returns."
+     * WRITE THIS INSTEAD: "Paid ads are dead. When real fans love you, they show up—and you keep the ticket cash."
+     * NEVER write: "Ignore the marketing budget—track where the organic conversation congregates."
+     * WRITE THIS INSTEAD: "Don't trust big billboards. Follow what people send to friends in group chats for free."
+   - KEEP EVERY SENTENCE SHORT: Slide 5 "takeaway.text" MUST be under 15 simple words with zero fancy nouns.
 4. PLAYERS WITH ADVANTAGE VS. DISADVANTAGE (Slides 1-5 Structure):
    - Slide 1: THE HOT MIC COVER. Punchy 5-8 word named hook + "chokepointCard" contrasting "The PR Spin / Headline" vs. "The Hidden Play".
    - Slide 2: THE REAL PLAYERS (Who holds the unfair advantage vs. who gets played/pays the bill). Must include "title", "subtitle", and "points" (3 punchy bullets).
@@ -76,87 +83,87 @@ Output MUST be strictly valid JSON matching this EXACT 5-slide schema:
   "handle": "@systems.thinking.lab",
   "slides": [
     {
-      "tag": "🔴 FORENSIC CHOKEPOINT",
-      "title": "Why Boeing Planes Cannot Fly Without Russia",
-      "subtitle": "How one quiet metal monopoly controls commercial aviation.",
+      "tag": "🔴 HOT MIC",
+      "title": "Why Coldplay Tickets Tripled In Five Minutes",
+      "subtitle": "You waited four hours on the app—while bots cleared out the best seats.",
       "chokepointCard": {
         "left": {
-          "badge": "The Official Headline",
-          "icon": "📺",
-          "text": "Western aerospace giants have fully diversified away from Russian metals."
+          "badge": "What They Told You",
+          "icon": "🎟️",
+          "text": "High ticket prices are just normal demand when millions of fans rush online."
         },
         "right": {
-          "badge": "The Dirty Chokepoint",
+          "badge": "The Dirty Trick",
           "icon": "🕵️",
-          "text": "One Russian state plant still supplies 40% of landing gear titanium."
+          "text": "One ticket platform owns the waitlist, jumps the price live, and double-dips on resale fees."
         },
-        "footnote": "Airbus and Boeing quietly requested sanctions carve-outs just to build jets."
+        "footnote": "Even when fans lose out and pay 3x, the ticketing giant pockets a cut twice."
       }
     },
     {
-      "tag": "🏭 THE HIDDEN MONOPOLY",
-      "title": "One Foundry Controls The Sky",
-      "subtitle": "Extreme manufacturing concentration nobody reports.",
+      "tag": "🎭 WHO GETS PLAYED",
+      "title": "The Fan Loses Before Sale Starts",
+      "subtitle": "Who holds all the cards vs. who gets stuck overpaying.",
       "points": [
-        "Titanium Forging Takes Decades: Only two presses on earth stamp widebody landing gear.",
-        "Zero Fast Substitutes: Switching certified aerospace suppliers requires 5+ years of safety testing.",
-        "The Quiet Carve-Out: Governments banned Russian oil, yet quietly exempted Russian titanium."
+        "The Ticket App Wins Twice: They collect fat checkout fees first—and another fee when that same ticket gets resold.",
+        "Bot Resellers Buy Fast: Automated accounts snap up cheap seats in 10 seconds before real fans load the page.",
+        "Real Fans Pay The Bill: Normal buyers stare at a broken queue bar and pay triple out of FOMO."
       ]
     },
     {
-      "tag": "🔄 THE UNSEEN TAX",
-      "title": "How A Metal Bottleneck Hits Your Ticket",
-      "subtitle": "Follow the squeeze from foundry to boarding pass.",
+      "tag": "🔄 HOW THE TRAP WORKS",
+      "title": "Follow Your Wallet From Queue To Checkout",
+      "subtitle": "Three quiet steps between excitement and empty pockets.",
       "diagram": {
-        "badge": "🔄 THE UNSEEN PRICING SQUEEZE",
+        "badge": "🔥 THE STREET BREAKDOWN",
         "steps": [
-          { "icon": "🚢", "label": "Step 1 • The Chokepoint", "title": "Export bans hit single specialized metal plant" },
-          { "icon": "📈", "label": "Step 2 • The Panic Bid", "title": "Airlines hoard spare parts, tripling spot prices" },
-          { "icon": "💳", "label": "Step 3 • The Checkout Shock", "title": "Maintenance delays and airfares jump permanently" }
+          { "icon": "📸", "label": "Step 1 • The Hype", "title": "Millions rush one countdown screen for tour tickets" },
+          { "icon": "🕶️", "label": "Step 2 • The Squeeze", "title": "Bots scoop seats and surge pricing kicks in fast" },
+          { "icon": "💸", "label": "Step 3 • The Receipt", "title": "Fans pay 3x while the platform takes two fees" }
         ]
       },
       "takeaway": {
-        "label": "The Bottleneck Law",
-        "text": "A billion-dollar jet cannot fly without one $500 forged bolt."
+        "label": "The Real Rule",
+        "text": "When one company runs both the ticket booth and the resale street, panic always pays them twice."
       }
     },
     {
-      "tag": "💰 WHO GETS RICH",
-      "title": "Who Cashes In On The Squeeze",
-      "subtitle": "Tracing the billions captured behind closed doors.",
+      "tag": "💰 WHO TAKES THE CASH",
+      "title": "Why Nobody Fixes The Broken Queue",
+      "subtitle": "Follow why the app loves sold-out chaos.",
       "points": [
-        "Middleman Brokers: Dubai and Kazakh metal traders skim 35% margins relabeling ingots.",
-        "State Monopolies: VSMPO-AVISMA commands record pricing despite public boycotts.",
-        "Aftermarket Scrapyards: Old desert planes get stripped for used bolts at 5x retail price."
+        "Big Service Charges: Checkout fees often add 20% to 30% on top of the printed seat price.",
+        "Resale Double Dip: Every ticket flipped at double the price pays the platform a fresh cut.",
+        "Artist Shield: Fans get angry at the singer online, while the ticketing giant silently banks the profit."
       ]
     },
     {
-      "tag": "🗡️ THE STREET RAZOR",
-      "title": "Spot The Real Power",
+      "tag": "🗡️ THE STREET SMART RULE",
+      "title": "Watch Who Owns The Door",
       "points": [
-        "Ignore consumer brands—trace the boring irreplaceable raw input.",
-        "When politicians silently exempt an import from sanctions, you found the true chokepoint."
+        "When an app blames crazy hype for high prices, check if they make extra money from the chaos.",
+        "Always look for who takes a fee no matter whether you win or lose."
       ],
       "takeaway": {
-        "label": "THE STREET RAZOR",
-        "text": "Whoever owns the narrowest pipe collects the silent toll on everyone."
+        "label": "STREET CHEAT CODE",
+        "text": "Whoever runs the checkout counter gets rich from your panic, not from being fair."
       }
     }
   ],
   "visualSpec": {
-    "archetype": "chokepoint_network",
-    "leftLabel": "GLOBAL PLANES",
-    "rightLabel": "TICKET SHOCK",
-    "centerMetric": "40% RUSSIAN TITANIUM",
-    "node1": "TITANIUM PRESS",
-    "node2": "EXPORT SQUEEZE",
-    "node3": "35% BROKER CUT"
+    "archetype": "money_split_bar",
+    "leftLabel": "FACE VALUE",
+    "rightLabel": "PLATFORM CUTS TWICE",
+    "centerMetric": "2X RESALE FEES",
+    "node1": "ARTIST SHARE",
+    "node2": "QUEUE SCALPER",
+    "node3": "TICKET APP"
   },
   "reelScript": {
-    "hook": "Wait—did you know almost half of commercial planes rely on one Russian company to fly?",
-    "myth": "Headlines make global airline supply chains look endlessly diversified.",
-    "twist": "Turns out, a single titanium foundry controls critical landing gear forgings, letting them charge extreme markups!",
-    "razor": "Whoever owns the quiet bottleneck sets the final price tag. Save this."
+    "hook": "Okay, wait—did you see how Coldplay fans waited four hours online only to watch ticket prices jump 3x?",
+    "myth": "Everyone thinks crazy ticket prices are just millions of fans wanting the same seat.",
+    "twist": "Turns out, the same platform running the waitlist also takes a huge fresh cut every time a scalper flips your ticket at triple the price!",
+    "razor": "Whoever runs the checkout counter makes money off your panic. Send this to a friend stuck in ticket queues!"
   },
   "caption": "Full Instagram caption text..."
 }
@@ -270,7 +277,7 @@ export async function generateNewsCarouselData(customHeadline = null) {
         .map((h, idx) => `${idx + 1}. [${h.categoryTag}] ${h.title}${h.summary ? ` — (${h.summary})` : ''}`)
         .join('\n');
 
-      prompt = `Below are LIVE BREAKING HEADLINES from the past 48-72 hours:\n\n${formattedList}\n\nTASK:\n1. Pick the SINGLE most juicy, recognizable story involving a REAL named celebrity, movie/concert, viral brand, or tech company that regular 20-35 year olds are talking about right now (avoid dry stock index recaps).\n2. Set "sourceHeadline" to the exact headline chosen and "isNews": true.\n3. Explicitly NAME that celebrity/brand/event in Slide 1's title AND in the first sentence of "reelScript.hook".\n4. Reveal who wins, who pays the price, and the deeper real-world rule using only true verified facts from the headline + industry-level mechanics.`;
+      prompt = `Below are LIVE BREAKING HEADLINES from the past 48-72 hours:\n\n${formattedList}\n\nTASK:\n1. Pick the SINGLE most juicy, recognizable story involving a REAL named celebrity, movie/concert, viral brand, or tech company that regular 20-35 year olds are talking about right now (avoid dry stock index recaps).\n2. Set "sourceHeadline" to the exact headline chosen and "isNews": true.\n3. Explicitly NAME that celebrity/brand/event in Slide 1's title AND in the first sentence of "reelScript.hook".\n4. Reveal who wins, who pays the price, and the deeper real-world rule using only true verified facts from the headline + industry-level mechanics.\n5. PLAIN-ENGLISH / STREET-SMART CHECK (MOST IMPORTANT): Write EVERY slide and Slide 5 takeaway as if explaining it casually to a friend at a cafe using 6th-grade words. BANNED MBA/consultant words: "affinity", "rented mass-media", "native audience", "congregates", "legacy", "agile", "distribution model", "leverage", "organic", "conversion", "parity", "monetize", "aggregators", "exhibitors".`;
     } else {
       console.log('⚠️ Live RSS feeds unreachable — falling back to curated pool...');
       const unposted = CURATED_NEWS_TOPICS.filter(t => !history.some(h => t.toLowerCase().includes(h.toLowerCase().slice(0, 15))));
