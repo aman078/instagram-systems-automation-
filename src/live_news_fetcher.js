@@ -1,6 +1,6 @@
 /**
- * Zero-cost live trending news fetcher using public Google News RSS & Hacker News API.
- * Pulls real headlines from the past 48-72 hours in Business, Tech, and Consumer trends.
+ * Zero-cost live trending news fetcher using public Google News RSS (US + India, Business, Tech, Entertainment)
+ * plus targeted 72-hour brand/concert/celebrity search queries and Hacker News.
  */
 
 function decodeEntities(str) {
@@ -12,11 +12,12 @@ function decodeEntities(str) {
     .replace(/&quot;/g, '"')
     .replace(/&#39;|&apos;/g, "'")
     .replace(/&#x27;/g, "'")
+    .replace(/<[^>]+>/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
 
-function parseGoogleRssItems(xmlText, categoryTag, limit = 12) {
+function parseGoogleRssItems(xmlText, categoryTag, limit = 10) {
   const items = [];
   const itemMatches = xmlText.match(/<item>[\s\S]*?<\/item>/gi) || [];
 
@@ -25,28 +26,33 @@ function parseGoogleRssItems(xmlText, categoryTag, limit = 12) {
     const titleMatch = raw.match(/<title>([\s\S]*?)<\/title>/i);
     const pubMatch = raw.match(/<pubDate>([\s\S]*?)<\/pubDate>/i);
     const sourceMatch = raw.match(/<source[^>]*>([\s\S]*?)<\/source>/i);
+    const descMatch = raw.match(/<description>([\s\S]*?)<\/description>/i);
 
     if (!titleMatch) continue;
     let title = decodeEntities(titleMatch[1]);
     const source = sourceMatch ? decodeEntities(sourceMatch[1]) : categoryTag;
-    // Google News appends " - Publisher" at the end of title; strip redundant trailing publisher
-    title = title.replace(/\s+-\s+[^-]{2,40}$/, '').trim();
+    title = title.replace(/\s+-\s+[^-]{2,45}$/, '').trim();
     const pubDate = pubMatch ? pubMatch[1].trim() : '';
 
-    // Keep fresh items within ~72 hours if pubDate is parseable
+    let summary = descMatch ? decodeEntities(descMatch[1]) : '';
+    if (summary.toLowerCase().startsWith(title.toLowerCase().slice(0, 24))) {
+      summary = '';
+    }
+    summary = summary.slice(0, 180);
+
     if (pubDate) {
       const ageMs = Date.now() - new Date(pubDate).getTime();
       if (!isNaN(ageMs) && ageMs > 72 * 3600 * 1000) continue;
     }
 
     if (title.length > 20) {
-      items.push({ title, source, categoryTag, pubDate });
+      items.push({ title, summary, source, categoryTag, pubDate });
     }
   }
   return items;
 }
 
-async function fetchWithTimeout(url, timeoutMs = 6000) {
+async function fetchWithTimeout(url, timeoutMs = 6500) {
   const res = await fetch(url, {
     headers: { 'User-Agent': 'Mozilla/5.0 (compatible; SystemsThinkingLab/1.0)' },
     signal: AbortSignal.timeout(timeoutMs)
@@ -56,25 +62,45 @@ async function fetchWithTimeout(url, timeoutMs = 6000) {
 }
 
 /**
- * Fetches 20-35 fresh real-world trending headlines from the last 48-72 hours.
- * Filters out topics already covered in news_history.json.
+ * Fetches 30-45 fresh real-world trending headlines (named celebrities, concerts, brands, tech, AI)
+ * from the past 48-72 hours, deduplicated against news_history.json.
  */
 export async function fetchLiveTrendingHeadlines(history = []) {
   const feeds = [
     {
-      name: 'Google Business',
+      name: 'India Entertainment & Pop',
+      type: 'rss',
+      url: 'https://news.google.com/rss/headlines/section/topic/ENTERTAINMENT?hl=en-IN&gl=IN&ceid=IN:en'
+    },
+    {
+      name: 'Global Entertainment & Pop',
+      type: 'rss',
+      url: 'https://news.google.com/rss/headlines/section/topic/ENTERTAINMENT?hl=en-US&gl=US&ceid=US:en'
+    },
+    {
+      name: 'India Business & Startups',
+      type: 'rss',
+      url: 'https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=en-IN&gl=IN&ceid=IN:en'
+    },
+    {
+      name: 'Global Business',
       type: 'rss',
       url: 'https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=en-US&gl=US&ceid=US:en'
     },
     {
-      name: 'Google Tech',
+      name: 'Tech & Apps',
       type: 'rss',
-      url: 'https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-US&gl=US&ceid=US:en'
+      url: 'https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-IN&gl=IN&ceid=IN:en'
+    },
+    {
+      name: 'Concerts & Brand Launches',
+      type: 'rss',
+      url: 'https://news.google.com/rss/search?q=(concert+OR+tickets+OR+%22brand+launch%22+OR+BookMyShow+OR+Zomato+OR+Zepto+OR+Netflix+OR+Apple)+when:3d&hl=en-IN&gl=IN&ceid=IN:en'
     },
     {
       name: 'Hacker News',
       type: 'hn',
-      url: 'https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=15'
+      url: 'https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=10'
     }
   ];
 
@@ -85,16 +111,17 @@ export async function fetchLiveTrendingHeadlines(history = []) {
         const json = await res.json();
         return (json.hits || [])
           .filter(h => h.title && h.title.length > 18)
-          .slice(0, 10)
+          .slice(0, 6)
           .map(h => ({
             title: decodeEntities(h.title),
+            summary: '',
             source: 'Hacker News',
-            categoryTag: 'Tech & AI',
+            categoryTag: 'Tech',
             pubDate: h.created_at || ''
           }));
       }
       const xml = await res.text();
-      return parseGoogleRssItems(xml, feed.name, 12);
+      return parseGoogleRssItems(xml, feed.name, 8);
     })
   );
 
@@ -105,7 +132,6 @@ export async function fetchLiveTrendingHeadlines(history = []) {
     }
   }
 
-  // Deduplicate similar titles and remove anything already in news_history.json
   const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
   const historyNorms = history.map(norm);
   const seen = new Set();
@@ -129,5 +155,5 @@ export async function fetchLiveTrendingHeadlines(history = []) {
     filtered.push(item);
   }
 
-  return filtered.slice(0, 28);
+  return filtered.slice(0, 36);
 }

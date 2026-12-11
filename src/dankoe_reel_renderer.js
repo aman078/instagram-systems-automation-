@@ -13,7 +13,9 @@ const VALID_ARCHETYPES = new Set([
   'decoy_bars',
   'spiral_escalation',
   'growth_crash_curve',
-  'iceberg_split'
+  'iceberg_split',
+  'rivalry_faceoff',
+  'money_split_bar'
 ]);
 
 /**
@@ -34,6 +36,12 @@ export function pickVisualArchetype(carouselData) {
     carouselData.slides?.[0]?.selfExplainer?.right?.text
   ].join(' ').toLowerCase();
 
+  if (/\b(rivalry|versus|vs|feud|clash|battle|war|boycott|backlash|ban|competitor|concert|tour|ticketmaster)\b/.test(blob)) {
+    return 'rivalry_faceoff';
+  }
+  if (/\b(split|cut|margin|profit|royalty|commission|revenue|equity|markups|markup|celebrity|skincare|brand|box office|payout)\b/.test(blob)) {
+    return 'money_split_bar';
+  }
   if (/\b(decoy|popcorn|tier|tiers|medium|upgrade|anchor)\b/.test(blob)) {
     return 'decoy_bars';
   }
@@ -253,7 +261,18 @@ function drawBackdrop(t, totalDur) {
   ctx.fillRect(100, 108, (W - 200) * clamp01(t / totalDur), 2);
   ctx.restore();
 
-  drawLabel(PAYLOAD.handle.toUpperCase(), 540, 146, 0.48, '#FFFFFF', 19);
+  if (PAYLOAD.isNews) {
+    const pulse = 0.55 + 0.45 * Math.sin(t * 5.2);
+    const badgeText = 'HOT MIC  •  ' + PAYLOAD.handle.toUpperCase();
+    ctx.save();
+    ctx.font = '600 18px "Segoe UI", Arial, sans-serif';
+    const textW = ctx.measureText(badgeText).width;
+    ctx.restore();
+    drawCircle(548 - textW * 0.5 - 16, 146, 5.5, 'rgba(239,68,68,' + pulse.toFixed(3) + ')');
+    drawLabel(badgeText, 548, 146, 0.72, '#FCA5A5', 18);
+  } else {
+    drawLabel(PAYLOAD.handle.toUpperCase(), 540, 146, 0.48, '#FFFFFF', 19);
+  }
 }
 
 // =========================================================
@@ -701,6 +720,127 @@ function renderIcebergSplit(sceneIdx, localT, sceneDur, globalT) {
   }
 }
 
+function renderRivalryFaceoff(sceneIdx, localT, sceneDur, globalT) {
+  const cy = 890;
+  const p = clamp01(localT / Math.max(1, sceneDur * 0.72));
+  const ep = easeOutCubic(p);
+
+  const leftX = sceneIdx === 3 ? lerp(290, 255, ep) : 290;
+  const rightX = sceneIdx === 3 ? lerp(790, 745, ep) : 790;
+  const leftR = sceneIdx === 3 ? lerp(58, 36, ep) : 56;
+  const rightR = sceneIdx === 3 ? lerp(58, 92, ep) : 56;
+
+  // Center clash axis
+  drawTrimLine(540, cy - 190, 540, cy + 190, 1, 'rgba(255,255,255,0.16)', 2, true);
+
+  // Left rival node (the public loser / hyped distraction)
+  drawCircle(leftX, cy, leftR + 22, null, 'rgba(255,255,255,0.22)', 1.5);
+  drawCircle(leftX, cy, leftR, null, sceneIdx === 3 ? '#EF4444' : '#FFFFFF', 3);
+  drawLabel(PAYLOAD.labels.step1, leftX, cy + leftR + 54, 0.85, sceneIdx === 3 ? '#FCA5A5' : '#FFFFFF', 19);
+
+  // Right dominant player (winner holding leverage)
+  const rightStroke = sceneIdx === 3 ? '#F59E0B' : '#FFFFFF';
+  if (sceneIdx === 3) {
+    const aura = 14 + Math.sin(globalT * 5) * 6;
+    drawCircle(rightX, cy, rightR + 28 + aura * 0.4, null, 'rgba(245,158,11,0.24)', 2);
+  } else {
+    drawCircle(rightX, cy, rightR + 22, null, 'rgba(255,255,255,0.22)', 1.5);
+  }
+  drawCircle(rightX, cy, rightR, sceneIdx === 3 ? 'rgba(245,158,11,0.14)' : null, rightStroke, 3.5);
+  drawLabel(PAYLOAD.labels.step2, rightX, cy + rightR + 54, 0.9, sceneIdx === 3 ? '#FCD34D' : '#FFFFFF', 19);
+
+  if (sceneIdx === 2) {
+    drawTrimLine(leftX + leftR + 24, cy, rightX - rightR - 24, cy, ep, 'rgba(255,255,255,0.45)', 2, true);
+    drawLabel(PAYLOAD.labels.leftLabel, 540, cy - 36, 0.8, 'rgba(255,255,255,0.65)', 18);
+  } else if (sceneIdx === 3) {
+    // Power transfer arcs flowing into the winning player
+    for (let i = -1; i <= 1; i++) {
+      const midY = cy + i * 70;
+      const sx = leftX + leftR + 18;
+      const ex = rightX - rightR - 18;
+      const dotX = lerp(sx, ex, (globalT * 1.4 + (i + 1) * 0.33) % 1);
+      drawTrimLine(sx, midY * 0.35 + cy * 0.65, ex, cy, ep, 'rgba(245,158,11,0.45)', 2.5);
+      drawCircle(dotX, lerp(midY * 0.35 + cy * 0.65, cy, (dotX - sx) / Math.max(1, ex - sx)), 6, '#F59E0B');
+    }
+    drawLabel(PAYLOAD.labels.centerMetric, 540, cy - 175, 0.95, '#FCD34D', 24);
+    drawLabel(PAYLOAD.labels.rightLabel, rightX, cy, 0.95, '#FFFFFF', 18);
+  } else {
+    drawLabel('VS', 540, cy, 0.8, 'rgba(255,255,255,0.7)', 24);
+    if (sceneIdx === 4) {
+      drawLabel(PAYLOAD.labels.centerMetric, 540, cy + 210, 0.85, 'rgba(255,255,255,0.75)', 20);
+    }
+  }
+}
+
+function renderMoneySplitBar(sceneIdx, localT, sceneDur, globalT) {
+  const barX = 160;
+  const barW = 760;
+  const barY = 855;
+  const barH = 82;
+  const p = clamp01(localT / Math.max(1, sceneDur * 0.72));
+  const ep = easeOutCubic(p);
+
+  // Clean outer total frame
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(barX, barY, barW, barH);
+  ctx.restore();
+
+  if (sceneIdx === 1) {
+    const fillW = barW * Math.max(0.25, easeOutCubic(clamp01(localT * 1.4)));
+    ctx.fillStyle = 'rgba(255,255,255,0.16)';
+    ctx.fillRect(barX, barY, fillW, barH);
+    drawLabel(PAYLOAD.labels.leftLabel, 540, barY - 46, 0.9, '#FFFFFF', 22);
+    drawLabel('100% PUBLIC PRICE', 540, barY + barH + 48, 0.65, 'rgba(255,255,255,0.55)', 18);
+  } else if (sceneIdx === 2) {
+    // Naive expectation: clean even 50/50 split
+    const splitX = barX + barW * 0.5;
+    ctx.fillStyle = 'rgba(255,255,255,0.14)';
+    ctx.fillRect(barX, barY, barW * 0.5 * ep, barH);
+    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    ctx.fillRect(splitX, barY, barW * 0.5 * ep, barH);
+    drawTrimLine(splitX, barY - 18, splitX, barY + barH + 18, ep, '#FFFFFF', 2.5);
+    drawLabel(PAYLOAD.labels.step1, barX + barW * 0.25, barY - 46, ep, '#FFFFFF', 19);
+    drawLabel(PAYLOAD.labels.step2, barX + barW * 0.75, barY - 46, ep, 'rgba(255,255,255,0.75)', 19);
+    drawLabel(PAYLOAD.labels.leftLabel, 540, barY + barH + 56, 0.8, 'rgba(255,255,255,0.65)', 19);
+  } else {
+    // Scene 3 & 4: Distorted asymmetric money split (sliver vs huge amber capture)
+    const tShift = sceneIdx === 3 ? ep : 1;
+    const w1 = lerp(barW * 0.45, barW * 0.16, tShift);
+    const w2 = lerp(barW * 0.30, barW * 0.22, tShift);
+    const w3 = barW - w1 - w2;
+
+    // Sliver 1 (the creator/talent/headline face)
+    ctx.fillStyle = 'rgba(239,68,68,0.22)';
+    ctx.fillRect(barX, barY, w1, barH);
+    // Middle cut (platform/fees)
+    ctx.fillStyle = 'rgba(255,255,255,0.10)';
+    ctx.fillRect(barX + w1, barY, w2, barH);
+    // Giant amber chunk (the real winner/middleman)
+    ctx.save();
+    ctx.fillStyle = sceneIdx === 3 ? 'rgba(245,158,11,0.34)' : 'rgba(255,255,255,0.18)';
+    ctx.strokeStyle = sceneIdx === 3 ? '#F59E0B' : '#FFFFFF';
+    ctx.lineWidth = 3;
+    if (sceneIdx === 3) {
+      ctx.shadowBlur = 22;
+      ctx.shadowColor = 'rgba(245,158,11,0.45)';
+    }
+    ctx.fillRect(barX + w1 + w2, barY, w3, barH);
+    ctx.strokeRect(barX + w1 + w2, barY, w3, barH);
+    ctx.restore();
+
+    drawTrimLine(barX + w1, barY - 12, barX + w1, barY + barH + 12, 0.85, '#EF4444', 2);
+    drawTrimLine(barX + w1 + w2, barY - 12, barX + w1 + w2, barY + barH + 12, 0.85, '#FFFFFF', 2);
+
+    drawLabel(PAYLOAD.labels.step1, barX + w1 * 0.5, barY - 46, 0.9, '#FCA5A5', 17);
+    drawLabel(PAYLOAD.labels.step2, barX + w1 + w2 * 0.5, barY + barH + 46, 0.8, 'rgba(255,255,255,0.7)', 17);
+    drawLabel(PAYLOAD.labels.step3, barX + w1 + w2 + w3 * 0.5, barY - 46, 0.95, sceneIdx === 3 ? '#FCD34D' : '#FFFFFF', 20);
+    drawLabel(PAYLOAD.labels.centerMetric, barX + w1 + w2 + w3 * 0.5, barY + barH * 0.5, 0.95, '#FFFFFF', 20);
+    drawLabel(PAYLOAD.labels.rightLabel, 540, barY + barH + 110, 0.9, sceneIdx === 3 ? '#FCD34D' : '#FFFFFF', 20);
+  }
+}
+
 function drawTopHeadline(sceneIdx, localT, sceneDur) {
   const sceneTitles = PAYLOAD.sceneTitles;
   const text = sceneTitles[sceneIdx - 1] || '';
@@ -809,6 +949,10 @@ window.renderAtFrame = function(frameIdx) {
     renderGrowthCrashCurve(sceneIdx, geoT, activeDur, globalT);
   } else if (PAYLOAD.archetype === 'iceberg_split') {
     renderIcebergSplit(sceneIdx, geoT, activeDur, globalT);
+  } else if (PAYLOAD.archetype === 'rivalry_faceoff') {
+    renderRivalryFaceoff(sceneIdx, geoT, activeDur, globalT);
+  } else if (PAYLOAD.archetype === 'money_split_bar') {
+    renderMoneySplitBar(sceneIdx, geoT, activeDur, globalT);
   } else {
     renderBackfireLoop(sceneIdx, geoT, activeDur, globalT);
   }
@@ -882,13 +1026,22 @@ export async function buildDanKoeReel(carouselData, outputDir) {
   const fullAudioPath = path.join(outputDir, 'dk_voice_full.mp3');
   const fullSrtPath = path.join(outputDir, 'dk_voice_full.srt');
 
+  const isNewsMode = Boolean(
+    carouselData.isNews ||
+    String(carouselData.category || '').toLowerCase().includes('hot mic') ||
+    String(carouselData.category || '').toLowerCase().includes('trending news')
+  );
+  const voiceName = isNewsMode ? 'en-US-AvaMultilingualNeural' : 'en-US-EmmaMultilingualNeural';
+  const voiceRate = isNewsMode ? '+8%' : '+5%';
+  const voicePitch = isNewsMode ? '+4Hz' : '+2Hz';
+
   const { duration: spokenTotal } = await generateVoiceover(
     fullScript,
     fullAudioPath,
-    'en-US-EmmaMultilingualNeural',
+    voiceName,
     fullSrtPath,
-    '+5%',
-    '+2Hz'
+    voiceRate,
+    voicePitch
   );
 
   const rawCues = parseSrtIntoKineticCues(fullSrtPath, 0, 4);
@@ -921,6 +1074,7 @@ export async function buildDanKoeReel(carouselData, outputDir) {
   const payload = {
     fps: FPS,
     totalDuration,
+    isNews: isNewsMode,
     handle: carouselData.handle || '@systems.thinking.lab',
     archetype: pickVisualArchetype(carouselData),
     labels: extractLabels(carouselData),

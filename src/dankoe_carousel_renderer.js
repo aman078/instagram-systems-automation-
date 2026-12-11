@@ -254,6 +254,48 @@ function buildCoverSvg(archetype, theme, labels = {}) {
     </svg>`;
   }
 
+  if (archetype === 'rivalry_faceoff') {
+    return `
+    <svg viewBox="0 0 860 440" class="hero-svg">
+      <defs>
+        <filter id="glow" filterUnits="userSpaceOnUse" x="-40" y="-40" width="940" height="520"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <line x1="430" y1="65" x2="430" y2="365" stroke="rgba(255,255,255,0.2)" stroke-dasharray="6 8" stroke-width="2"/>
+      <!-- Left rival / squeezed side -->
+      <circle cx="215" cy="215" r="48" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
+      <circle cx="215" cy="215" r="32" fill="rgba(239,68,68,0.16)" stroke="${danger}" stroke-width="3"/>
+      <!-- Right dominant player -->
+      <circle cx="645" cy="215" r="88" fill="none" stroke="${accent}" stroke-opacity="0.3" stroke-width="2"/>
+      <circle cx="645" cy="215" r="64" fill="rgba(245,158,11,0.16)" stroke="${accent}" stroke-width="3.5" filter="url(#glow)"/>
+      <!-- Leverage transfer beams -->
+      <line x1="255" y1="190" x2="572" y2="215" stroke="${accent}" stroke-width="2" stroke-opacity="0.65"/>
+      <line x1="255" y1="240" x2="572" y2="215" stroke="${accent}" stroke-width="2" stroke-opacity="0.65"/>
+      <circle cx="430" cy="215" r="18" fill="#0B0C10" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>
+      <text x="430" y="220" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="900" letter-spacing="1">VS</text>
+      <text x="215" y="305" text-anchor="middle" fill="#FCA5A5" font-size="13" font-weight="800" letter-spacing="2">${L.step1}</text>
+      <text x="645" y="325" text-anchor="middle" fill="${accent}" font-size="14" font-weight="800" letter-spacing="2">${L.step2}</text>
+      <text x="430" y="60" text-anchor="middle" fill="${accent}" font-size="14" font-weight="800" letter-spacing="3">${L.metric}</text>
+    </svg>`;
+  }
+
+  if (archetype === 'money_split_bar') {
+    return `
+    <svg viewBox="0 0 860 440" class="hero-svg">
+      <defs>
+        <filter id="glow" filterUnits="userSpaceOnUse" x="-40" y="-40" width="940" height="520"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <!-- Total value bar -->
+      <rect x="90" y="175" width="110" height="82" rx="4" fill="rgba(239,68,68,0.28)" stroke="${danger}" stroke-width="2.5"/>
+      <rect x="206" y="175" width="150" height="82" rx="4" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>
+      <rect x="362" y="175" width="408" height="82" rx="6" fill="rgba(245,158,11,0.28)" stroke="${accent}" stroke-width="3.5" filter="url(#glow)"/>
+      <text x="145" y="146" text-anchor="middle" fill="#FCA5A5" font-size="12" font-weight="800" letter-spacing="2">${L.step1}</text>
+      <text x="281" y="294" text-anchor="middle" fill="rgba(255,255,255,0.72)" font-size="12" font-weight="700" letter-spacing="2">${L.step2}</text>
+      <text x="566" y="146" text-anchor="middle" fill="${accent}" font-size="14" font-weight="800" letter-spacing="2">${L.step3}</text>
+      <text x="566" y="222" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="900" letter-spacing="3">${L.metric}</text>
+      <text x="430" y="365" text-anchor="middle" fill="${accent}" font-size="14" font-weight="800" letter-spacing="3">${L.right}</text>
+    </svg>`;
+  }
+
   // Default: backfire_loop
   return `
   <svg viewBox="0 0 860 440" class="hero-svg">
@@ -836,7 +878,7 @@ export async function renderDanKoeCarousel(carouselData, outputDir, themeName = 
   const archetype = pickVisualArchetype(carouselData);
   const labels = extractLabels(carouselData);
   const chosenThemeName = themeName || (
-    (archetype === 'chokepoint_network' || archetype === 'iceberg_split' || catBlob.includes('chokepoint') || catBlob.includes('scandal')) ? 'forensic_signal'
+    (archetype === 'chokepoint_network' || archetype === 'iceberg_split' || archetype === 'money_split_bar' || catBlob.includes('chokepoint') || catBlob.includes('scandal')) ? 'forensic_signal'
       : (archetype === 'pyramid_funnel' || archetype === 'growth_crash_curve') ? 'architect_mono'
         : 'obsidian_amber'
   );

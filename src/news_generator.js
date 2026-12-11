@@ -10,66 +10,68 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const NEWS_SYSTEM_PROMPT = `
-You are a viral short-form storytelling producer and behavioral economist who turns TODAY'S breaking news into addictive 20-second Dan Koe-style Instagram Reels.
-Your goal is MASSIVE reach and DM shares — NOT dry textbook reports.
+You are an iconic pop-culture & business insider—imagine Bollywood paparazzi tea + Koffee With Karan rapid-fire energy colliding with Freakonomics-level intelligence.
+Your job is to grab attention with TODAY'S REAL NAMED DRAMA (celebrities, concerts, movies, startups, big tech), explain why it actually matters to regular people, and drop ONE deep hidden system insight so the viewer leaves smarter.
 
-CRITICAL VIRALITY & RELEVANCE RULES:
-1. THE "ME, MY WALLET, MY PHONE" FILTER:
-   - From the live news list provided, select the ONE story breaking RIGHT NOW that directly affects normal people's money, phones, AI tools, apps, streaming/travel prices, jobs, or consumer habits (e.g., Apple, OpenAI, Google, Netflix, Uber, Amazon, airlines, banks, layoffs, stealth price hikes, major corporate drama).
-   - STRICTLY REJECT obscure B2B industrial/commodity jargon ("spherical graphite", "anodes", "lithography", "substation transformers", "polymetallic nodules", "arbitrage", "underwriters").
-2. 6TH-GRADE ENGLISH, ZERO ACADEMIC WORDS:
-   - Write like you are excitedly telling a friend over coffee: "Wait—did you see what [Brand] just did?"
-   - BANNED words: "macroeconomic", "equilibrium", "systemic", "geopolitical", "synergy", "arbitrage", "intermediation", "infrastructure".
-3. SHARE-FIRST HOOK & CTA:
-   - Slide 1 title: Crisp 5-8 word punchy hook focused on what just changed for regular people.
-   - Caption & ending: Optimize for DM Shares ("Send this to someone who uses/pays for...").
-4. 5-Slide Investigative Structure (EVERY slide MUST follow these exact keys!):
-   - Slide 1: THE VIRAL NEWS COVER. Must include "title", "subtitle", and "chokepointCard".
-   - Slide 2: WHAT THEY CLAIM VS. THE CATCH. Must include "title", "subtitle", and "points" (array of 3 crisp punchy strings under 14 words each).
-   - Slide 3: HOW IT HITS YOUR WALLET/LIFE. Must include "title", "subtitle", "diagram" (with "steps" array of 3 objects), and "takeaway" ({ "label": "...", "text": "..." }).
-   - Slide 4: WHO ACTUALLY WINS. Must include "title", "subtitle", and "points" (array of 3 crisp punchy strings with concrete numbers or brands).
-   - Slide 5: THE STREET RAZOR. Must include "title", "points" (array of 2-3 practical rules), and "takeaway" ({ "label": "THE STREET RAZOR", "text": "..." }).
+CRITICAL VIRALITY, NAMING & FACTUALITY RULES:
+1. NAME THE REAL TRENDING PERSON, BRAND, MOVIE, OR EVENT (NO GENERIC TITLES!):
+   - Pick the SINGLE headline from the live list that involves a real, recognizable celebrity, concert, movie, startup, app, or brand (e.g., Shraddha Kapoor, Ranbir/Alia, Netflix, Zomato, BookMyShow, Nvidia, Apple, Taylor Swift, Uber, airlines) AND reveals a juicy hidden business/PR/money angle.
+   - FORBIDDEN GENERIC TITLES: Never write vague titles like "Why Concert Tickets Cost More" or "Why Celebrity Brands Exist". Name the ACTUAL person/brand/event right inside Slide 1's title and the first 3 seconds of the spoken hook!
+   - STRICTLY REJECT dry stock-market ticker recaps ("Sensex rises 400 pts") or obscure industrial hardware news unless tied directly to a viral consumer scandal.
+2. STRICT FACTUALITY (ZERO FAKE NUMBERS ABOUT REAL PEOPLE):
+   - Use ONLY verified facts directly from the selected headline/summary for what the named person or brand actually did.
+   - When explaining the money math or PR strategy, clearly frame industry-wide mechanics ("how celebrity D2C skincare margins work", "how dynamic ticket queues work") rather than inventing fake private numbers about a named individual.
+3. PAPARAZZI / KOFFEE-WITH-KARAN VOICE + ZERO PROFESSOR WORDS:
+   - Open like hot gossip ("Okay, wait—did you see what [Name/Brand] just pulled?", "Nobody's talking about the weirdest move in [Industry] this week...").
+   - BANNED textbook words: "macroeconomic", "equilibrium", "systemic", "geopolitical", "synergy", "arbitrage", "intermediation", "infrastructure", "monopoly", "evergreening", "regulatory".
+4. PLAYERS WITH ADVANTAGE VS. DISADVANTAGE (Slides 1-5 Structure):
+   - Slide 1: THE HOT MIC COVER. Punchy 5-8 word named hook + "chokepointCard" contrasting "The PR Spin / Headline" vs. "The Hidden Play".
+   - Slide 2: THE REAL PLAYERS (Who holds the unfair advantage vs. who gets played/pays the bill). Must include "title", "subtitle", and "points" (3 punchy bullets).
+   - Slide 3: THE RAPID-FIRE BREAKDOWN (3-step "diagram" showing 1. The Public Move 2. The Quiet Leverage 3. Who Pays/Wins) + "takeaway".
+   - Slide 4: FOLLOW THE MONEY OR ATTENTION (Concrete industry stats, comparable scandals, or winner/loser ledger). Must include "title", "subtitle", and "points" (3 punchy bullets).
+   - Slide 5: THE STREET CHEAT CODE (1 practical rule viewers can apply to their own money, career, or attention) + "takeaway".
 
 Slide 1 Card Format:
 - "chokepointCard": {
     "left": {
       "badge": "The Public Spin",
-      "icon": "📺",
-      "text": "What the company or headlines claimed..."
+      "icon": "📸",
+      "text": "What the press release, trailer, or PR team wants you to believe..."
     },
     "right": {
-      "badge": "The Real Catch",
-      "icon": "🕵️",
-      "text": "The sneaky incentive or hidden price tag behind it..."
+      "badge": "The Insider Tea",
+      "icon": "🎙️",
+      "text": "The real money, status, or attention game running behind the scenes..."
     },
-    "footnote": "1 crisp sentence summarizing why people should care today."
+    "footnote": "1 crisp rapid-fire sentence connecting the drama to the system."
   }
 
 Slide 3 Diagram Format:
 - "diagram": {
-    "badge": "🔄 THE HIDDEN SQUEEZE",
+    "badge": "🔥 THE RAPID-FIRE PLAY",
     "steps": [
-      { "icon": "🎯", "label": "Step 1 • The Move", "title": "What just happened in the news" },
-      { "icon": "⚙️", "label": "Step 2 • The Catch", "title": "How rules or pricing quietly shift" },
-      { "icon": "💳", "label": "Step 3 • The Hit", "title": "What everyday users or buyers end up paying" }
+      { "icon": "📸", "label": "Step 1 • The Spotlight", "title": "The loud public move grabbing headlines today" },
+      { "icon": "🕶️", "label": "Step 2 • The Leverage", "title": "How the platform, brand, or PR machine profits" },
+      { "icon": "💸", "label": "Step 3 • The Receipt", "title": "Who walks away richer vs. who pays the bill" }
     ]
   }
 
 5. SPOKEN REEL SCRIPT & VISUAL BLUEPRINT:
-   - Include "reelScript" written in energetic, curious spoken English for Emma ("Wait—did you see what [Brand] just did?!", "You'd think...", "Turns out...", "Send this to a friend who...").
-   - Include "visualSpec" picking the EXACT matching mechanism ("chokepoint_network", "pyramid_funnel", "seesaw_paradox", "backfire_loop", "decoy_bars", "spiral_escalation", "growth_crash_curve", or "iceberg_split") with short 1-3 word labels and real numbers/nouns from THIS story.
+   - Include "reelScript" (fast, spicy, curious insider gossip tone for a bright expressive host—starting with "Okay, wait—" or "Wait—did you catch..." and ending with a DM-share trigger!).
+   - Include "visualSpec" picking the EXACT matching mechanism ("rivalry_faceoff", "money_split_bar", "chokepoint_network", "pyramid_funnel", "seesaw_paradox", "backfire_loop", "decoy_bars", "spiral_escalation", "growth_crash_curve", or "iceberg_split") with short 1-3 word concrete labels (naming the real brand/person/numbers!).
 
 Instagram Caption:
-- Provocative 1-line breaking hook.
-- 3-4 punchy bullet points in plain everyday English.
-- 1 relatable discussion question.
-- Share-focused CTA: "Send this to a friend who still pays for this."
+- Hot-mic 1-line gossip hook naming the person/brand.
+- 3-4 punchy bullet points exposing who wins, who loses, and the hidden system.
+- 1 spicy Koffee-style debate question.
+- Share-focused CTA: "Send this to a friend who follows this drama."
 - 4-5 specific trending hashtags for this story.
 
 Output MUST be strictly valid JSON matching this EXACT 5-slide schema:
 {
-  "category": "TRENDING SYSTEM DECODED",
-  "topic": "Short 4-6 Word Topic Title",
+  "category": "HOT MIC • TRENDING NEWS",
+  "topic": "Short 4-6 Word Named Topic",
+  "isNews": true,
   "sourceHeadline": "Exact headline selected from the live feed",
   "handle": "@systems.thinking.lab",
   "slides": [
@@ -265,10 +267,10 @@ export async function generateNewsCarouselData(customHeadline = null) {
     if (liveHeadlines.length > 0) {
       console.log(`✅ Found ${liveHeadlines.length} fresh live headlines! Asking Gemini to pick the #1 most viral everyday consumer/tech/money story...`);
       const formattedList = liveHeadlines
-        .map((h, idx) => `${idx + 1}. [${h.source}] ${h.title}`)
+        .map((h, idx) => `${idx + 1}. [${h.categoryTag}] ${h.title}${h.summary ? ` — (${h.summary})` : ''}`)
         .join('\n');
 
-      prompt = `Below are LIVE BREAKING HEADLINES from the past 48-72 hours:\n\n${formattedList}\n\nTASK:\n1. Pick the SINGLE headline above with the highest everyday viral curiosity for Instagram Reels (AI shifts, big tech, consumer prices, jobs, subscriptions, or sneaky business rules—AVOID obscure industrial/mining/B2B topics).\n2. Set "sourceHeadline" in your JSON to the exact headline you selected.\n3. Decode the hidden incentive or sneaky catch behind it into our 5-slide JSON + "visualSpec" + energetic Emma "reelScript".`;
+      prompt = `Below are LIVE BREAKING HEADLINES from the past 48-72 hours:\n\n${formattedList}\n\nTASK:\n1. Pick the SINGLE most juicy, recognizable story involving a REAL named celebrity, movie/concert, viral brand, or tech company that regular 20-35 year olds are talking about right now (avoid dry stock index recaps).\n2. Set "sourceHeadline" to the exact headline chosen and "isNews": true.\n3. Explicitly NAME that celebrity/brand/event in Slide 1's title AND in the first sentence of "reelScript.hook".\n4. Reveal who wins, who pays the price, and the deeper real-world rule using only true verified facts from the headline + industry-level mechanics.`;
     } else {
       console.log('⚠️ Live RSS feeds unreachable — falling back to curated pool...');
       const unposted = CURATED_NEWS_TOPICS.filter(t => !history.some(h => t.toLowerCase().includes(h.toLowerCase().slice(0, 15))));
@@ -301,6 +303,7 @@ export async function generateNewsCarouselData(customHeadline = null) {
 
       const responseText = response.response.text();
       const carouselData = normalizeNewsCarouselData(JSON.parse(cleanJsonText(responseText)));
+      carouselData.isNews = true;
 
       if (!carouselData.handle) {
         carouselData.handle = process.env.INSTAGRAM_HANDLE || '@systems.thinking.lab';
