@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import puppeteer from 'puppeteer';
-import { pickVisualArchetype } from './dankoe_reel_renderer.js';
+import { pickVisualArchetype, extractLabels } from './dankoe_reel_renderer.js';
 
 function escapeHtml(str) {
   return String(str || '')
@@ -85,9 +85,16 @@ const THEMES = {
 /**
  * Hero Cover Vector SVG tailored to the concept archetype.
  */
-function buildCoverSvg(archetype, theme) {
+function buildCoverSvg(archetype, theme, labels = {}) {
   const accent = theme.accent;
   const danger = theme.danger;
+  const L = {
+    left: escapeHtml(labels.leftLabel || 'SURFACE'),
+    right: escapeHtml(labels.rightLabel || 'HIDDEN COST'),
+    metric: escapeHtml(labels.centerMetric || 'THE TRAP'),
+    step1: escapeHtml(labels.step1 || 'THE RULE'),
+    step3: escapeHtml(labels.step3 || 'OUTCOME')
+  };
 
   if (archetype === 'pyramid_funnel') {
     return `
@@ -116,8 +123,8 @@ function buildCoverSvg(archetype, theme) {
       <!-- Apex orb -->
       <circle cx="430" cy="70" r="34" fill="none" stroke="${accent}" stroke-opacity="0.4" stroke-width="1.5"/>
       <circle cx="430" cy="70" r="14" fill="${accent}" filter="url(#glow)"/>
-      <text x="530" y="75" fill="${accent}" font-size="15" font-weight="700" letter-spacing="2">TOP 1% • 90% SHARE</text>
-      <text x="430" y="424" text-anchor="middle" fill="rgba(255,255,255,0.55)" font-size="14" font-weight="700" letter-spacing="3">99% COMPETE BELOW</text>
+      <text x="530" y="75" fill="${accent}" font-size="15" font-weight="700" letter-spacing="2">${L.metric}</text>
+      <text x="430" y="424" text-anchor="middle" fill="rgba(255,255,255,0.55)" font-size="14" font-weight="700" letter-spacing="3">${L.right}</text>
     </svg>`;
   }
 
@@ -151,9 +158,9 @@ function buildCoverSvg(archetype, theme) {
       <circle cx="430" cy="215" r="56" fill="none" stroke="${accent}" stroke-opacity="0.3" stroke-width="1.5"/>
       <circle cx="430" cy="215" r="34" fill="none" stroke="${accent}" stroke-opacity="0.6" stroke-width="2"/>
       <circle cx="430" cy="215" r="18" fill="${accent}" filter="url(#glow)"/>
-      <text x="430" y="308" text-anchor="middle" fill="${accent}" font-size="14" font-weight="800" letter-spacing="3">THE SINGLE CHOKEPOINT</text>
-      <text x="150" y="395" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-size="13" letter-spacing="2">INPUTS</text>
-      <text x="710" y="395" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-size="13" letter-spacing="2">GLOBAL PRICE</text>
+      <text x="430" y="308" text-anchor="middle" fill="${accent}" font-size="14" font-weight="800" letter-spacing="3">${L.metric}</text>
+      <text x="150" y="395" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-size="13" letter-spacing="2">${L.left}</text>
+      <text x="710" y="395" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-size="13" letter-spacing="2">${L.right}</text>
     </svg>`;
   }
 
@@ -174,9 +181,76 @@ function buildCoverSvg(archetype, theme) {
       <!-- Hidden counterweight heavy side -->
       <circle cx="665" cy="242" r="46" fill="none" stroke="${accent}" stroke-opacity="0.35" stroke-width="1.5"/>
       <circle cx="665" cy="242" r="30" fill="${accent}" filter="url(#glow)"/>
-      <text x="195" y="92" text-anchor="middle" fill="rgba(255,255,255,0.65)" font-size="13" font-weight="700" letter-spacing="2">SURFACE TRADE</text>
-      <text x="665" y="168" text-anchor="middle" fill="${accent}" font-size="14" font-weight="800" letter-spacing="2">HIDDEN WEIGHT</text>
-      <text x="430" y="382" text-anchor="middle" fill="rgba(255,255,255,0.55)" font-size="14" font-weight="700" letter-spacing="3">ASYMMETRIC PARADOX</text>
+      <text x="195" y="92" text-anchor="middle" fill="rgba(255,255,255,0.65)" font-size="13" font-weight="700" letter-spacing="2">${L.left}</text>
+      <text x="665" y="168" text-anchor="middle" fill="${accent}" font-size="14" font-weight="800" letter-spacing="2">${L.right}</text>
+      <text x="430" y="382" text-anchor="middle" fill="rgba(255,255,255,0.55)" font-size="14" font-weight="700" letter-spacing="3">${L.metric}</text>
+    </svg>`;
+  }
+
+  if (archetype === 'decoy_bars') {
+    return `
+    <svg viewBox="0 0 860 440" class="hero-svg">
+      <defs>
+        <filter id="glow" filterUnits="userSpaceOnUse" x="-40" y="-40" width="940" height="520"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <line x1="120" y1="345" x2="740" y2="345" stroke="rgba(255,255,255,0.25)" stroke-width="2"/>
+      <rect x="190" y="220" width="95" height="125" rx="6" fill="rgba(255,255,255,0.28)"/>
+      <rect x="382" y="110" width="95" height="235" rx="6" fill="${danger}" opacity="0.85"/>
+      <rect x="575" y="85" width="100" height="260" rx="6" fill="${accent}" filter="url(#glow)"/>
+      <path d="M 238 205 Q 430 10 622 68" fill="none" stroke="${accent}" stroke-width="2.5" stroke-dasharray="6 8"/>
+      <circle cx="622" cy="68" r="7" fill="${accent}"/>
+      <text x="237" y="382" text-anchor="middle" fill="rgba(255,255,255,0.65)" font-size="13" font-weight="700" letter-spacing="2">${L.left}</text>
+      <text x="430" y="382" text-anchor="middle" fill="${danger}" font-size="13" font-weight="800" letter-spacing="2">DECOY</text>
+      <text x="625" y="382" text-anchor="middle" fill="${accent}" font-size="13" font-weight="800" letter-spacing="2">${L.right}</text>
+      <text x="430" y="420" text-anchor="middle" fill="rgba(255,255,255,0.55)" font-size="13" font-weight="700" letter-spacing="3">${L.metric}</text>
+    </svg>`;
+  }
+
+  if (archetype === 'spiral_escalation') {
+    return `
+    <svg viewBox="0 0 860 440" class="hero-svg">
+      <defs>
+        <filter id="glow" filterUnits="userSpaceOnUse" x="-40" y="-40" width="940" height="520"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <circle cx="430" cy="205" r="158" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="2" stroke-dasharray="10 8"/>
+      <circle cx="430" cy="205" r="112" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2.5"/>
+      <circle cx="430" cy="205" r="68" fill="none" stroke="${accent}" stroke-width="3" filter="url(#glow)"/>
+      <circle cx="430" cy="205" r="22" fill="${danger}" filter="url(#glow)"/>
+      <circle cx="588" cy="205" r="8" fill="#FFFFFF"/>
+      <circle cx="318" cy="205" r="9" fill="${accent}"/>
+      <text x="430" y="402" text-anchor="middle" fill="${accent}" font-size="14" font-weight="800" letter-spacing="3">${L.metric}</text>
+    </svg>`;
+  }
+
+  if (archetype === 'growth_crash_curve') {
+    return `
+    <svg viewBox="0 0 860 440" class="hero-svg">
+      <defs>
+        <filter id="glow" filterUnits="userSpaceOnUse" x="-40" y="-40" width="940" height="520"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <line x1="140" y1="345" x2="730" y2="345" stroke="rgba(255,255,255,0.25)" stroke-width="2"/>
+      <line x1="140" y1="75" x2="140" y2="345" stroke="rgba(255,255,255,0.25)" stroke-width="2"/>
+      <polyline points="145,335 450,95" fill="none" stroke="#FFFFFF" stroke-width="3.5"/>
+      <polyline points="450,95 690,335" fill="none" stroke="${danger}" stroke-width="4.5" filter="url(#glow)"/>
+      <circle cx="450" cy="95" r="11" fill="${accent}" filter="url(#glow)"/>
+      <circle cx="690" cy="335" r="12" fill="${danger}" filter="url(#glow)"/>
+      <text x="450" y="66" text-anchor="middle" fill="${accent}" font-size="13" font-weight="800" letter-spacing="2">${L.step1}</text>
+      <text x="640" y="382" text-anchor="middle" fill="${danger}" font-size="14" font-weight="800" letter-spacing="2">${L.metric}</text>
+    </svg>`;
+  }
+
+  if (archetype === 'iceberg_split') {
+    return `
+    <svg viewBox="0 0 860 440" class="hero-svg">
+      <defs>
+        <filter id="glow" filterUnits="userSpaceOnUse" x="-40" y="-40" width="940" height="520"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <line x1="110" y1="168" x2="750" y2="168" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-dasharray="8 8"/>
+      <polygon points="430,68 355,168 505,168" fill="rgba(255,255,255,0.12)" stroke="#FFFFFF" stroke-width="3"/>
+      <polygon points="355,168 215,248 395,382 615,290 505,168" fill="rgba(245,158,11,0.12)" stroke="${accent}" stroke-width="3.5" filter="url(#glow)"/>
+      <text x="430" y="46" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800" letter-spacing="2">${L.left}</text>
+      <text x="430" y="270" text-anchor="middle" fill="${accent}" font-size="16" font-weight="900" letter-spacing="2">${L.right}</text>
+      <text x="430" y="416" text-anchor="middle" fill="${danger}" font-size="13" font-weight="800" letter-spacing="3">${L.metric}</text>
     </svg>`;
   }
 
@@ -202,13 +276,13 @@ function buildCoverSvg(archetype, theme) {
     <circle cx="670" cy="135" r="22" fill="none" stroke="${danger}" stroke-width="2.5" stroke-dasharray="5 5"/>
     <!-- Backfire hub -->
     <circle cx="430" cy="308" r="16" fill="${accent}" filter="url(#glow)"/>
-    <text x="190" y="80" text-anchor="middle" fill="rgba(255,255,255,0.65)" font-size="13" font-weight="700" letter-spacing="2">THE RULE</text>
-    <text x="670" y="80" text-anchor="middle" fill="${danger}" font-size="13" font-weight="700" letter-spacing="2">BROKEN GOAL</text>
-    <text x="430" y="365" text-anchor="middle" fill="${accent}" font-size="14" font-weight="800" letter-spacing="3">UNINTENDED BACKFIRE LOOP</text>
+    <text x="190" y="80" text-anchor="middle" fill="rgba(255,255,255,0.65)" font-size="13" font-weight="700" letter-spacing="2">${L.left}</text>
+    <text x="670" y="80" text-anchor="middle" fill="${danger}" font-size="13" font-weight="700" letter-spacing="2">${L.step3}</text>
+    <text x="430" y="365" text-anchor="middle" fill="${accent}" font-size="14" font-weight="800" letter-spacing="3">${L.metric}</text>
   </svg>`;
 }
 
-function buildSlideBodyHtml(slideIdx, slide, carouselData, archetype, theme) {
+function buildSlideBodyHtml(slideIdx, slide, carouselData, archetype, theme, labels) {
   const accent = theme.accent;
   const danger = theme.danger;
 
@@ -221,7 +295,7 @@ function buildSlideBodyHtml(slideIdx, slide, carouselData, archetype, theme) {
         <div class="kicker-pill">${escapeHtml(slide.tag || carouselData.category || 'SYSTEMS STUDY')}</div>
         <h1 class="hero-title">${formatHeadlineWithAccent(slide.title || carouselData.topic)}</h1>
         <p class="hero-sub">${escapeHtml(slide.subtitle || '')}</p>
-        <div class="svg-frame">${buildCoverSvg(archetype, theme)}</div>
+        <div class="svg-frame">${buildCoverSvg(archetype, theme, labels)}</div>
         ${footnote ? `<div class="cover-insight">“${escapeHtml(footnote)}”</div>` : ''}
       </div>
     `;
@@ -336,7 +410,7 @@ function buildSlideBodyHtml(slideIdx, slide, carouselData, archetype, theme) {
   `;
 }
 
-function renderSlideHtml({ slideIdx, totalSlides, slide, carouselData, archetype, theme, themeName }) {
+function renderSlideHtml({ slideIdx, totalSlides, slide, carouselData, archetype, theme, themeName, labels }) {
   const gridCss = theme.gridStyle === 'dots'
     ? `background-image: radial-gradient(rgba(255,255,255,0.06) 1.2px, transparent 1.2px); background-size: 40px 40px;`
     : theme.gridStyle === 'lines'
@@ -344,7 +418,7 @@ function renderSlideHtml({ slideIdx, totalSlides, slide, carouselData, archetype
       : `background-image: radial-gradient(rgba(255,255,255,0.04) 1px, transparent 1px); background-size: 56px 56px;`;
 
   const progressPct = Math.round(((slideIdx + 1) / totalSlides) * 100);
-  const bodyHtml = buildSlideBodyHtml(slideIdx, slide, carouselData, archetype, theme);
+  const bodyHtml = buildSlideBodyHtml(slideIdx, slide, carouselData, archetype, theme, labels);
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -759,10 +833,11 @@ export async function renderDanKoeCarousel(carouselData, outputDir, themeName = 
   }
 
   const catBlob = String(carouselData.category || '').toLowerCase();
-  const archetype = catBlob.includes('chokepoint') && !themeName ? 'chokepoint_network' : pickVisualArchetype(carouselData);
+  const archetype = pickVisualArchetype(carouselData);
+  const labels = extractLabels(carouselData);
   const chosenThemeName = themeName || (
-    (archetype === 'chokepoint_network' || catBlob.includes('chokepoint') || catBlob.includes('scandal')) ? 'forensic_signal'
-      : archetype === 'pyramid_funnel' ? 'architect_mono'
+    (archetype === 'chokepoint_network' || archetype === 'iceberg_split' || catBlob.includes('chokepoint') || catBlob.includes('scandal')) ? 'forensic_signal'
+      : (archetype === 'pyramid_funnel' || archetype === 'growth_crash_curve') ? 'architect_mono'
         : 'obsidian_amber'
   );
   const theme = THEMES[chosenThemeName] || THEMES.obsidian_amber;
@@ -790,7 +865,8 @@ export async function renderDanKoeCarousel(carouselData, outputDir, themeName = 
         carouselData,
         archetype,
         theme,
-        themeName: chosenThemeName
+        themeName: chosenThemeName,
+        labels
       });
 
       await page.setContent(html, { waitUntil: 'domcontentloaded' });

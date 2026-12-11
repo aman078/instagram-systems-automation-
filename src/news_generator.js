@@ -49,6 +49,8 @@ Slide 3 Diagram Format:
     ]
   }
 
+6. SPOKEN REEL SCRIPT & VISUAL BLUEPRINT: Include "reelScript" (natural curious English) AND "visualSpec" picking the exact matching mechanism ("chokepoint_network", "pyramid_funnel", "seesaw_paradox", "backfire_loop", "decoy_bars", "spiral_escalation", "growth_crash_curve", or "iceberg_split") with short 1-3 word concrete labels and numbers from THIS exact story.
+
 Instagram Caption:
 - Provocative 1-line hook.
 - 4 punchy bullet points revealing the forensic facts and numbers.
@@ -130,6 +132,15 @@ Output MUST be strictly valid JSON matching this EXACT 5-slide schema:
       }
     }
   ],
+  "visualSpec": {
+    "archetype": "chokepoint_network",
+    "leftLabel": "GLOBAL PLANES",
+    "rightLabel": "TICKET SHOCK",
+    "centerMetric": "40% RUSSIAN TITANIUM",
+    "node1": "TITANIUM PRESS",
+    "node2": "EXPORT SQUEEZE",
+    "node3": "35% BROKER CUT"
+  },
   "reelScript": {
     "hook": "Wait—did you know almost half of commercial planes rely on one Russian company to fly?",
     "myth": "Headlines make global airline supply chains look endlessly diversified.",

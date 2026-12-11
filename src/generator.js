@@ -28,6 +28,15 @@ Core Style Rules:
    - Use concrete human words: money, hustles, traps, rules, secret incentives, and surprises.
 3. GRAMMAR & BREVITY: Check verb tenses on every title ("Bricked Up", not "Brick Up"). Keep each bullet under 12-14 simple words.
 4. SPOKEN REEL SCRIPT ("reelScript"): Write natural, curious, enthusiastic spoken English meant to be read aloud by an energetic storyteller (e.g. "Wait—why...", "You'd think...", "Turns out..."). Use contractions and natural question marks so the voice sounds alive.
+5. VISUAL METAPHOR BLUEPRINT ("visualSpec"): Pick the EXACT geometry from these 8 choices that best visualizes the story's core mechanism, and supply ultra-short 1-3 word concrete labels (real numbers/nouns from THIS story):
+   - "pyramid_funnel": Tournament hierarchy where top 1% captures 90% and bottom 99% gets crushed.
+   - "chokepoint_network": Supply/money pipeline where everything squeezes through 1 monopoly/bottleneck.
+   - "seesaw_paradox": Hidden counterweight flips an apparently fair trade or status symbol.
+   - "backfire_loop": Well-meaning rule causes a curved bypass behavior that breaks the original goal.
+   - "decoy_bars": Adding a 3rd decoy option shifts buyers onto an overpriced target option.
+   - "spiral_escalation": Sunk costs or escalating bets lock players deeper into a tightening trap.
+   - "growth_crash_curve": Short-term metric surges upward, then collapses violently (ergodicity/ruin/cobra boom-bust).
+   - "iceberg_split": Small attractive surface bait (10% visible) hides massive 90% submerged fees/risks below.
 
 5-Slide Narrative Structure:
 - Slide 1: THE HOOK / COVER. High curiosity headline. MUST include "selfExplainer" contrasting "The Common Myth" vs "The Dirty Truth / Real Mechanism".
@@ -145,6 +154,15 @@ Output MUST be strictly valid JSON matching this schema:
       }
     }
   ],
+  "visualSpec": {
+    "archetype": "pyramid_funnel",
+    "leftLabel": "LOTTERY DREAM",
+    "rightLabel": "$3.50/HR GRIND",
+    "centerMetric": "TOP 1% • 90% CUT",
+    "node1": "BOSS MERCEDES",
+    "node2": "200 FOOT SOLDIERS",
+    "node3": "90% EXTRACTED"
+  },
   "reelScript": {
     "hook": "Wait—why do 95 percent of street drug dealers still live with their moms?!",
     "myth": "You'd think selling contraband is an easy shortcut to fast, untaxed cash, right?",

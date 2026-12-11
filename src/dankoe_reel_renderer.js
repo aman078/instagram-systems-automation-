@@ -5,10 +5,27 @@ import puppeteer from 'puppeteer';
 import { generateVoiceover, parseSrtIntoKineticCues } from './voice_generator.js';
 import { getFFmpegPath } from './reel_renderer.js';
 
+const VALID_ARCHETYPES = new Set([
+  'pyramid_funnel',
+  'chokepoint_network',
+  'seesaw_paradox',
+  'backfire_loop',
+  'decoy_bars',
+  'spiral_escalation',
+  'growth_crash_curve',
+  'iceberg_split'
+]);
+
 /**
  * Picks the best minimalist geometric metaphor for the story mechanism.
+ * Respects Gemini's explicit visualSpec.archetype first, then falls back cleanly to keywords.
  */
 export function pickVisualArchetype(carouselData) {
+  const explicit = String(carouselData?.visualSpec?.archetype || '').trim();
+  if (VALID_ARCHETYPES.has(explicit)) {
+    return explicit;
+  }
+
   const blob = [
     carouselData.topic,
     carouselData.category,
@@ -17,45 +34,59 @@ export function pickVisualArchetype(carouselData) {
     carouselData.slides?.[0]?.selfExplainer?.right?.text
   ].join(' ').toLowerCase();
 
-  if (/\b(chokepoint|chokepoints|supply|pipeline|factory|cable|cables|titanium|sand|dredge|dredging|quartz|ship|canal|oil|grid|shortage|bottleneck|asml|monopoly)\b/.test(blob) && !/\b(gang|dealer|dealers|tournament|wage)\b/.test(blob)) {
+  if (/\b(decoy|popcorn|tier|tiers|medium|upgrade|anchor)\b/.test(blob)) {
+    return 'decoy_bars';
+  }
+  if (/\b(voucher|hidden|fee|fees|submerged|cruise|captive|gym|printer|ink|razor)\b/.test(blob)) {
+    return 'iceberg_split';
+  }
+  if (/\b(dollar auction|sunk cost|escalat|spiral|bidding|gamble|debt trap|addict)\b/.test(blob)) {
+    return 'spiral_escalation';
+  }
+  if (/\b(cobra|ergodicity|ruin|boom|bust|crash|extinction|collapse|shortage)\b/.test(blob) && !/\b(chokepoint|supply|titanium)\b/.test(blob)) {
+    return 'growth_crash_curve';
+  }
+  if (/\b(chokepoint|chokepoints|supply|pipeline|factory|cable|cables|titanium|sand|dredge|dredging|quartz|ship|canal|oil|grid|bottleneck|asml|monopoly)\b/.test(blob) && !/\b(gang|dealer|dealers|tournament|wage)\b/.test(blob)) {
     return 'chokepoint_network';
   }
   if (/\b(pyramid|gang|gangs|dealer|dealers|mafia|mafias|tournament|boss|corporate|luxury|burn|incinerate|cartel|cartels|wage|wages|ladder)\b/.test(blob)) {
     return 'pyramid_funnel';
   }
-  if (/\b(auction|decoy|price|bid|bidding|status|watch|rolex|paradox|bias|ambiguity|risk|average|balance|trade|countersignaling)\b/.test(blob)) {
+  if (/\b(auction|price|bid|status|watch|rolex|paradox|bias|ambiguity|risk|average|balance|trade|countersignaling)\b/.test(blob)) {
     return 'seesaw_paradox';
   }
   return 'backfire_loop';
 }
 
 /**
- * Extracts clean short node labels (1-2 words) from story data for minimalist vector labels.
+ * Extracts crisp short node labels from story visualSpec or fallback slide steps.
  */
-function extractLabels(carouselData) {
+export function extractLabels(carouselData) {
+  const vs = carouselData?.visualSpec || {};
   const s1 = carouselData.slides?.[0] || {};
   const se = s1.selfExplainer || s1.chokepointCard || {};
   const s3 = carouselData.slides?.[2] || {};
   const steps = s3.diagram?.steps || [];
 
-  const shortWords = (txt, fallback) => {
+  const shortWords = (txt, fallback, maxWords = 2) => {
     const cleaned = String(txt || '')
-      .replace(/[^\w\s]/g, ' ')
+      .replace(/[^\w\s$%.\-+/]/g, ' ')
       .trim()
       .split(/\s+/)
-      .filter(w => w.length > 2)
-      .slice(0, 2)
+      .filter(Boolean)
+      .slice(0, maxWords)
       .join(' ')
       .toUpperCase();
-    return cleaned || fallback;
+    return (cleaned || fallback).slice(0, 18);
   };
 
   return {
-    mythTag: shortWords(se.left?.badge, 'INTUITION'),
-    truthTag: shortWords(se.right?.badge, 'REALITY'),
-    step1: shortWords(steps[0]?.title || steps[0]?.label, 'THE RULE'),
-    step2: shortWords(steps[1]?.title || steps[1]?.label, 'THE SHIFT'),
-    step3: shortWords(steps[2]?.title || steps[2]?.label, 'OUTCOME')
+    leftLabel: shortWords(vs.leftLabel || se.left?.badge, 'EXPECTED', 3),
+    rightLabel: shortWords(vs.rightLabel || se.right?.badge, 'REALITY', 3),
+    centerMetric: shortWords(vs.centerMetric || s1.takeaway?.label, 'THE TRAP', 3),
+    step1: shortWords(vs.node1 || steps[0]?.title || steps[0]?.label, 'THE RULE', 3),
+    step2: shortWords(vs.node2 || steps[1]?.title || steps[1]?.label, 'THE SHIFT', 3),
+    step3: shortWords(vs.node3 || steps[2]?.title || steps[2]?.label, 'OUTCOME', 3)
   };
 }
 
@@ -256,8 +287,8 @@ function renderBackfireLoop(sceneIdx, localT, sceneDur, globalT) {
     const dx = lerp(lx + 42, rx - 42, easeInOutCubic(dotP));
     drawCircle(dx, cy, 8, '#FFFFFF', null, 1, 0.9);
 
-    drawLabel(PAYLOAD.labels.step1, lx, cy + 72, 0.75);
-    drawLabel('EXPECTED GOAL', rx, cy + 72, easeOutCubic(localT - 0.2) * 0.75);
+    drawLabel(PAYLOAD.labels.leftLabel, lx, cy + 72, 0.75);
+    drawLabel(PAYLOAD.labels.step3, rx, cy + 72, easeOutCubic(localT - 0.2) * 0.75);
   } else if (sceneIdx === 3) {
     // Straight line breaks; curved bypass backfire loop spawns swarm
     const lx = 240, rx = 840;
@@ -326,7 +357,7 @@ function renderPyramidFunnel(sceneIdx, localT, sceneDur, globalT) {
     drawTrimLine(cx, topY, cx + halfW * 0.65, topY + 290, ep, 'rgba(255,255,255,0.85)', 3, false, 1, 14);
     drawCircle(cx, topY, 22 * sc, '#FFFFFF', null, 1, 1, 24);
     drawCircle(cx, topY, 52 + Math.sin(globalT * 3) * 6, null, 'rgba(255,255,255,0.4)', 2);
-    drawLabel('THE TOURNAMENT', cx, topY + 340, ep * 0.75);
+    drawLabel(PAYLOAD.labels.step1, cx, topY + 340, ep * 0.75);
   } else if (sceneIdx === 2) {
     // Full wireframe pyramid + layered internal tiers + ascending glowing dots
     drawTrimLine(cx, topY, cx - halfW, botY, 1, 'rgba(255,255,255,0.75)', 3, false, 1, 12);
@@ -345,7 +376,7 @@ function renderPyramidFunnel(sceneIdx, localT, sceneDur, globalT) {
       drawCircle(x, y, 7.5, '#FFFFFF', null, 1, 0.85, 14);
     }
     drawCircle(cx, topY, 18, '#FBBF24', null, 1, 1, 24, 'rgba(251,191,36,0.75)');
-    drawLabel('THE DREAM', cx, botY + 54, ep * 0.85, 'rgba(255,255,255,0.75)', 20);
+    drawLabel(PAYLOAD.labels.leftLabel, cx, botY + 54, ep * 0.85, 'rgba(255,255,255,0.75)', 20);
   } else if (sceneIdx === 3) {
     // Hard crimson barrier cuts across top 15%; 99% trapped bouncing while glowing gold siphon drains straight to apex!
     const ceilY = topY + 145;
@@ -363,7 +394,7 @@ function renderPyramidFunnel(sceneIdx, localT, sceneDur, globalT) {
     // Top apex swells with captured value
     drawCircle(cx, topY + 42, 26 + Math.sin(globalT * 5) * 4, '#F59E0B', null, 1, 1, 32, 'rgba(245,158,11,0.8)');
     drawCircle(cx, topY + 42, 62, null, 'rgba(245,158,11,0.45)', 2);
-    drawLabel('TOP 1% • 90% SHARE', cx + 165, topY + 42, 0.9, '#FCD34D', 19);
+    drawLabel(PAYLOAD.labels.centerMetric, cx + 165, topY + 42, 0.9, '#FCD34D', 19);
 
     // Trapped base dots colliding under barrier
     for (let i = 0; i < 18; i++) {
@@ -372,7 +403,7 @@ function renderPyramidFunnel(sceneIdx, localT, sceneDur, globalT) {
       const x = cx + Math.sin(i * 1.9 + globalT * 0.45) * (halfW * ((y - topY) / (botY - topY)) * 0.76);
       drawCircle(x, y, 6.5, 'rgba(255,255,255,0.88)', null, 1, 1, 10);
     }
-    drawLabel('99% ABSORB ALL RISK', cx, botY + 54, 0.85, '#FCA5A5', 20);
+    drawLabel(PAYLOAD.labels.rightLabel, cx, botY + 54, 0.85, '#FCA5A5', 20);
   } else {
     // Stark asymmetric scale bars with glowing highlight + clean horizon axis
     const p = easeOutExpo(localT * 1.25);
@@ -389,8 +420,8 @@ function renderPyramidFunnel(sceneIdx, localT, sceneDur, globalT) {
     ctx.fillStyle = 'rgba(255,255,255,0.45)';
     ctx.fillRect(720 - barW / 2, botY - hBot, barW, hBot);
     ctx.restore();
-    drawLabel('TOP PRIZE', 360, botY + 48, p * 0.9, '#FCD34D', 20);
-    drawLabel('AVG WORKER', 720, botY + 48, p * 0.7, 'rgba(255,255,255,0.65)', 20);
+    drawLabel(PAYLOAD.labels.centerMetric, 360, botY + 48, p * 0.9, '#FCD34D', 20);
+    drawLabel(PAYLOAD.labels.rightLabel, 720, botY + 48, p * 0.7, 'rgba(255,255,255,0.65)', 20);
   }
 }
 
@@ -419,7 +450,7 @@ function renderChokepointNetwork(sceneIdx, localT, sceneDur, globalT) {
       });
     });
     [...leftNodes, ...rightNodes].forEach(([nx, ny]) => drawCircle(nx, ny, 14, '#FFFFFF'));
-    drawLabel('SURFACE DIVERSITY', 540, cy + 255, 0.75);
+    drawLabel(PAYLOAD.labels.leftLabel, 540, cy + 255, 0.75);
   } else if (sceneIdx === 3) {
     // Everything forced through ONE glowing amber/red bottleneck!
     leftNodes.forEach(([lx, ly], i) => {
@@ -437,13 +468,13 @@ function renderChokepointNetwork(sceneIdx, localT, sceneDur, globalT) {
     });
     const pulse = 36 + Math.sin(globalT * 6) * 5;
     drawCircle(center[0], center[1], pulse + 22, null, 'rgba(245,158,11,0.45)', 2);
-    drawCircle(center[0], center[1], pulse, '#F59E0B');
-    drawLabel('THE CHOKEPOINT', center[0], center[1] + 92, 0.9, '#FCD34D', 20);
+    drawCircle(center[0], center[1], pulse, '#F59E0B', null, 1, 1, 24, '#F59E0B');
+    drawLabel(PAYLOAD.labels.centerMetric, center[0], center[1] + 92, 0.9, '#FCD34D', 20);
   } else {
     drawTrimLine(180, cy, 500, cy, ep, 'rgba(255,255,255,0.8)', 3);
     drawTrimLine(580, cy, 900, cy, ep, 'rgba(255,255,255,0.25)', 2, true);
-    drawCircle(540, cy, 38 * easeOutBack(localT * 1.4), '#FFFFFF');
-    drawLabel('BOTTLENECK CONTROLS PRICE', 540, cy + 88, ep * 0.8);
+    drawCircle(540, cy, 38 * easeOutBack(localT * 1.4), '#FFFFFF', null, 1, 1, 20);
+    drawLabel(PAYLOAD.labels.rightLabel, 540, cy + 88, ep * 0.8);
   }
 }
 
@@ -477,10 +508,196 @@ function renderSeesawParadox(sceneIdx, localT, sceneDur, globalT) {
   drawTrimLine(lx, ly, rx, ry, easeOutExpo(localT * 1.6), '#FFFFFF', 4);
   const rightSize = sceneIdx === 3 ? lerp(32, 68, easeOutBack(localT)) : 32;
   drawCircle(lx, ly - 38, 32, null, 'rgba(255,255,255,0.85)', 3);
-  drawCircle(rx, ry - rightSize - 6, rightSize, sceneIdx === 3 ? '#F59E0B' : '#FFFFFF');
+  drawCircle(rx, ry - rightSize - 6, rightSize, sceneIdx === 3 ? '#F59E0B' : '#FFFFFF', null, 1, 1, sceneIdx === 3 ? 22 : 10, '#F59E0B');
+  drawLabel(PAYLOAD.labels.leftLabel, lx, ly + 42, 0.72, 'rgba(255,255,255,0.65)', 18);
 
   if (sceneIdx === 3) {
-    drawLabel('HIDDEN WEIGHT', rx, ry + 56, 0.9, '#FCD34D', 20);
+    drawLabel(PAYLOAD.labels.rightLabel, rx, ry + 56, 0.95, '#FCD34D', 20);
+  } else if (sceneIdx === 4) {
+    drawLabel(PAYLOAD.labels.centerMetric, cx, cy + 135, 0.85, '#FFFFFF', 20);
+  }
+}
+
+function renderDecoyBars(sceneIdx, localT, sceneDur, globalT) {
+  const botY = 1100;
+  const ep = easeOutExpo(clamp01(localT * 1.15));
+  drawTrimLine(160, botY, 920, botY, 1, 'rgba(255,255,255,0.25)', 2);
+
+  if (sceneIdx === 1 || sceneIdx === 2) {
+    const h1 = 150 * ep;
+    const h3 = 340 * ep;
+    ctx.save();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(290 - 55, botY - h1, 110, h1);
+    ctx.fillStyle = 'rgba(255,255,255,0.38)';
+    ctx.fillRect(790 - 55, botY - h3, 110, h3);
+    ctx.restore();
+    drawLabel(PAYLOAD.labels.leftLabel, 290, botY + 46, ep * 0.85);
+    drawLabel(PAYLOAD.labels.rightLabel, 790, botY + 46, ep * 0.65);
+  } else if (sceneIdx === 3) {
+    // Decoy bar drops right beside the expensive bar, making expensive look like a bargain!
+    const h1 = 150;
+    const h2 = 310 * easeOutBack(clamp01(localT * 1.1));
+    const h3 = 340;
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,255,255,0.32)';
+    ctx.fillRect(270 - 50, botY - h1, 100, h1);
+    ctx.fillStyle = '#EF4444';
+    ctx.fillRect(540 - 50, botY - h2, 100, h2);
+    ctx.shadowBlur = 28;
+    ctx.shadowColor = 'rgba(245,158,11,0.55)';
+    ctx.fillStyle = '#F59E0B';
+    ctx.fillRect(810 - 55, botY - h3, 110, h3);
+    ctx.restore();
+    // Dots visibly jump from left option straight onto expensive target!
+    for (let i = 0; i < 5; i++) {
+      const pr = (globalT * 0.8 + i * 0.2) % 1;
+      const arcX = lerp(270, 810, easeInOutCubic(pr));
+      const arcY = botY - h1 - Math.sin(pr * Math.PI) * 230;
+      drawCircle(arcX, arcY, 7, '#FBBF24', null, 1, 0.95, 16, '#F59E0B');
+    }
+    drawLabel('DECOY', 540, botY + 46, 0.9, '#FCA5A5', 19);
+    drawLabel(PAYLOAD.labels.rightLabel, 810, botY + 46, 0.95, '#FCD34D', 19);
+    drawLabel(PAYLOAD.labels.centerMetric, 540, botY + 94, 0.85, 'rgba(255,255,255,0.75)', 18);
+  } else {
+    ctx.save();
+    ctx.shadowBlur = 24;
+    ctx.shadowColor = 'rgba(245,158,11,0.45)';
+    ctx.fillStyle = '#F59E0B';
+    ctx.fillRect(540 - 60, botY - 320 * ep, 120, 320 * ep);
+    ctx.restore();
+    drawLabel(PAYLOAD.labels.step3, 540, botY + 48, ep * 0.9, '#FFFFFF', 20);
+  }
+}
+
+function renderSpiralEscalation(sceneIdx, localT, sceneDur, globalT) {
+  const cx = 540, cy = 890;
+  const ep = easeOutExpo(clamp01(localT * 1.1));
+  const turns = sceneIdx === 3 ? 3.5 : 2.0;
+  const maxR = 290;
+
+  ctx.save();
+  ctx.strokeStyle = sceneIdx === 3 ? '#F59E0B' : 'rgba(255,255,255,0.65)';
+  ctx.lineWidth = sceneIdx === 3 ? 3.5 : 2.5;
+  if (sceneIdx === 3) {
+    ctx.shadowBlur = 18;
+    ctx.shadowColor = 'rgba(245,158,11,0.55)';
+  }
+  ctx.beginPath();
+  const maxSteps = Math.floor(140 * (sceneIdx === 1 ? ep : 1));
+  for (let i = 0; i <= maxSteps; i++) {
+    const f = i / 140;
+    const ang = f * Math.PI * 2 * turns + globalT * 0.35;
+    const rad = lerp(maxR, 28, f);
+    const px = cx + Math.cos(ang) * rad;
+    const py = cy + Math.sin(ang) * rad;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  ctx.restore();
+
+  if (sceneIdx === 2) {
+    const pr = (localT * 0.45) % 0.4;
+    const ang = pr * Math.PI * 2 * turns + globalT * 0.35;
+    const rad = lerp(maxR, 28, pr);
+    drawCircle(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad, 10, '#FFFFFF', null, 1, 18);
+    drawLabel(PAYLOAD.labels.leftLabel, cx, cy + 335, 0.85);
+  } else if (sceneIdx === 3) {
+    const pr = clamp01(0.25 + (localT / Math.max(1, sceneDur)) * 0.72);
+    const ang = pr * Math.PI * 2 * turns + globalT * 0.35;
+    const rad = lerp(maxR, 28, pr);
+    drawCircle(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad, 14, '#EF4444', null, 1, 24, '#EF4444');
+    drawCircle(cx, cy, 24 + Math.sin(globalT * 6) * 4, '#F59E0B', null, 1, 1, 28, '#F59E0B');
+    drawLabel(PAYLOAD.labels.centerMetric, cx, cy + 335, 0.95, '#FCD34D', 20);
+  } else if (sceneIdx === 4) {
+    drawTrimLine(cx, cy, cx + 310, cy - 160, ep, '#FFFFFF', 3, false, 1, 18);
+    drawCircle(cx + 310 * ep, cy - 160 * ep, 16, '#FFFFFF', null, 1, 1, 24);
+    drawLabel(PAYLOAD.labels.step3, cx, cy + 335, ep * 0.85);
+  } else {
+    drawCircle(cx, cy, 22, '#FFFFFF', null, 1, 1, 20);
+    drawLabel(PAYLOAD.labels.step1, cx, cy + 335, 0.75);
+  }
+}
+
+function renderGrowthCrashCurve(sceneIdx, localT, sceneDur, globalT) {
+  const leftX = 180, rightX = 900, baseY = 1090, peakY = 660;
+  const ep = easeOutExpo(clamp01(localT * 1.15));
+  drawTrimLine(leftX, baseY, rightX, baseY, 1, 'rgba(255,255,255,0.28)', 2);
+  drawTrimLine(leftX, baseY, leftX, peakY - 40, 1, 'rgba(255,255,255,0.28)', 2);
+
+  if (sceneIdx === 1 || sceneIdx === 2) {
+    // Smooth promising upward growth
+    const endX = lerp(leftX, rightX - 60, ep);
+    const endY = lerp(baseY - 20, peakY, ep);
+    drawTrimLine(leftX, baseY - 20, endX, endY, 1, '#FFFFFF', 4, false, 1, 18);
+    drawCircle(endX, endY, 14, '#FFFFFF', null, 1, 1, 24);
+    drawLabel(PAYLOAD.labels.leftLabel, 540, baseY + 52, 0.8);
+  } else if (sceneIdx === 3) {
+    // Climbs to peak then collapses off cliff in glowing crimson/amber!
+    const midX = 560;
+    drawTrimLine(leftX, baseY - 20, midX, peakY, 1, 'rgba(255,255,255,0.7)', 3.5);
+    const crashP = easeOutExpo(clamp01(localT * 1.25));
+    const curX = lerp(midX, rightX - 40, crashP);
+    const curY = lerp(peakY, baseY - 12, crashP);
+    drawTrimLine(midX, peakY, curX, curY, 1, '#EF4444', 5, false, 1, 24);
+    drawCircle(midX, peakY, 12, '#F59E0B', null, 1, 1, 20, '#F59E0B');
+    drawCircle(curX, curY, 14, '#EF4444', null, 1, 1, 28, '#EF4444');
+    drawLabel(PAYLOAD.labels.step1, midX, peakY - 44, 0.85, '#FCD34D', 19);
+    drawLabel(PAYLOAD.labels.centerMetric, rightX - 110, baseY + 52, crashP * 0.95, '#FCA5A5', 20);
+  } else {
+    drawTrimLine(leftX, (baseY + peakY) / 2, rightX, (baseY + peakY) / 2, ep, '#FFFFFF', 3, false, 1, 14);
+    drawCircle(540, (baseY + peakY) / 2, 18, '#FFFFFF', null, 1, 1, 22);
+    drawLabel(PAYLOAD.labels.step3, 540, baseY + 52, ep * 0.85);
+  }
+}
+
+function renderIcebergSplit(sceneIdx, localT, sceneDur, globalT) {
+  const cx = 540, waterY = 835;
+  const ep = easeOutExpo(clamp01(localT * 1.15));
+
+  // Waterline horizon
+  drawTrimLine(140, waterY, 940, waterY, 1, 'rgba(255,255,255,0.45)', 2, true);
+
+  // Small visible tip above surface (10%)
+  ctx.save();
+  ctx.strokeStyle = '#FFFFFF';
+  ctx.lineWidth = 3;
+  ctx.shadowBlur = 14;
+  ctx.shadowColor = 'rgba(255,255,255,0.5)';
+  ctx.beginPath();
+  ctx.moveTo(cx - 88, waterY);
+  ctx.lineTo(cx, waterY - 140);
+  ctx.lineTo(cx + 88, waterY);
+  ctx.stroke();
+  ctx.restore();
+  drawLabel(PAYLOAD.labels.leftLabel, cx, waterY - 178, 0.9, '#FFFFFF', 20);
+
+  if (sceneIdx >= 3) {
+    // Huge submerged 90% iceberg revealed underneath in glowing amber/crimson!
+    const depth = sceneIdx === 3 ? lerp(40, 340, ep) : 320;
+    ctx.save();
+    ctx.strokeStyle = sceneIdx === 3 ? '#F59E0B' : 'rgba(255,255,255,0.55)';
+    ctx.fillStyle = sceneIdx === 3 ? 'rgba(245,158,11,0.12)' : 'rgba(255,255,255,0.05)';
+    ctx.lineWidth = 3.5;
+    if (sceneIdx === 3) {
+      ctx.shadowBlur = 24;
+      ctx.shadowColor = 'rgba(245,158,11,0.5)';
+    }
+    ctx.beginPath();
+    ctx.moveTo(cx - 88, waterY);
+    ctx.lineTo(cx - 245, waterY + depth * 0.45);
+    ctx.lineTo(cx - 45, waterY + depth);
+    ctx.lineTo(cx + 215, waterY + depth * 0.65);
+    ctx.lineTo(cx + 88, waterY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+    drawLabel(PAYLOAD.labels.rightLabel, cx, waterY + depth * 0.45, 0.95, '#FCD34D', 22);
+    drawLabel(PAYLOAD.labels.centerMetric, cx, waterY + depth + 48, 0.9, '#FCA5A5', 20);
+  } else {
+    drawLabel('WHAT YOU SEE', cx + 250, waterY - 40, 0.55, 'rgba(255,255,255,0.5)', 17);
   }
 }
 
@@ -584,6 +801,14 @@ window.renderAtFrame = function(frameIdx) {
     renderChokepointNetwork(sceneIdx, geoT, activeDur, globalT);
   } else if (PAYLOAD.archetype === 'seesaw_paradox') {
     renderSeesawParadox(sceneIdx, geoT, activeDur, globalT);
+  } else if (PAYLOAD.archetype === 'decoy_bars') {
+    renderDecoyBars(sceneIdx, geoT, activeDur, globalT);
+  } else if (PAYLOAD.archetype === 'spiral_escalation') {
+    renderSpiralEscalation(sceneIdx, geoT, activeDur, globalT);
+  } else if (PAYLOAD.archetype === 'growth_crash_curve') {
+    renderGrowthCrashCurve(sceneIdx, geoT, activeDur, globalT);
+  } else if (PAYLOAD.archetype === 'iceberg_split') {
+    renderIcebergSplit(sceneIdx, geoT, activeDur, globalT);
   } else {
     renderBackfireLoop(sceneIdx, geoT, activeDur, globalT);
   }
