@@ -276,9 +276,10 @@ async function main() {
         `❓ <b>/help</b> — Show this command manual`;
       await telegram.sendMessage(helpMsg, { parse_mode: 'HTML' });
     } 
-    // 5. News Breakdown Command /news
+    // 5. News Breakdown Command /news (Live Trending News -> Dan Koe Animated Reel)
     else if (action === 'regenerate_news' || action === 'cmd_news' || action === 'news_command') {
-      await telegram.sendMessage('📡 Scanning global intelligence radar with Gemini and rendering breakdown...');
+      const autopilot = getAutopilotState();
+      await telegram.sendMessage(`🌐 Fetching today's live breaking news, selecting #1 viral story & compiling Dan Koe Reel...\n\n🤖 Autopilot: ${autopilot ? '🟢 ON (Direct Reel Auto-Publishing)' : '🔴 OFF (Manual Approval)'}`);
 
       try {
         const carouselData = await generateNewsCarouselData();
@@ -291,11 +292,7 @@ async function main() {
         saveThreadsPack(carouselData, outputDir);
 
         // Compile Dan Koe minimalist vector animated Reel with Emma narration
-        try {
-          await buildDanKoeReel(carouselData, outputDir);
-        } catch (reelErr) {
-          console.warn('⚠️ Reel build note:', reelErr.message);
-        }
+        const reelPath = await buildDanKoeReel(carouselData, outputDir);
 
         const cdnUrls = [];
         for (const f of files) {
@@ -310,38 +307,42 @@ async function main() {
         }
         db[manifestKey] = {
           topic: carouselData.topic,
+          sourceHeadline: carouselData.sourceHeadline || '',
           caption: carouselData.caption,
           cdnUrls: cdnUrls,
           timestamp: new Date().toISOString(),
-          isNews: true
+          isNews: true,
+          autopilot: autopilot
         };
         fs.mkdirSync(path.dirname(cloudStagingPath), { recursive: true });
         fs.writeFileSync(cloudStagingPath, JSON.stringify(db, null, 2), 'utf8');
 
-        await telegram.sendCarouselPreview(files, carouselData.caption, `📡 NEWS: ${carouselData.topic}`, manifestKey, cdnUrls);
+        let published = false;
+        if (autopilot && reelPath && fs.existsSync(reelPath)) {
+          await telegram.sendMessage(`🚀 Autopilot Active: Publishing Live News Reel [${carouselData.topic}] directly to Instagram...`);
+          try {
+            const result = await publisher.publishReel(reelPath, carouselData.caption);
 
-        const keyboard = {
-          inline_keyboard: [
-            [
-              { text: '🎬 Post as Reel (Viral Reach)', callback_data: `reel_${manifestKey}` },
-              { text: '📑 Post Carousel', callback_data: `approve_${manifestKey}` }
-            ],
-            [
-              { text: '🔄 Regenerate', callback_data: 'regenerate_news' },
-              { text: '🗑️ Discard Draft', callback_data: 'discard' }
-            ]
-          ]
-        };
+            try {
+              const repoDir = path.join(__dirname, '..');
+              execSync(`git add -f "output/${manifestKey}/reel.mp4"`, { cwd: repoDir });
+              execSync(`git commit -m "feat: staged news reel for ${manifestKey} [skip ci]"`, { cwd: repoDir });
+              execSync(`git push origin main`, { cwd: repoDir });
+            } catch (e) {}
 
-        await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            chat_id: process.env.TELEGRAM_CHAT_ID,
-            text: `⚡ Action Required: Click below to publish news breakdown [${carouselData.topic}] to Instagram:`,
-            reply_markup: keyboard
-          })
-        });
+            await telegram.sendCarouselPreview(files, carouselData.caption, `📡 NEWS REEL: ${carouselData.topic}`, manifestKey, cdnUrls, true, result.postId);
+            published = true;
+          } catch (pubErr) {
+            if (pubErr.message.includes('COOLDOWN_ACTIVE')) {
+              await telegram.sendMessage(`⏳ <b>Safety Cooldown Active</b>\n\n${pubErr.message}\n\nYour Live News Reel & slides are ready below — tap <b>🚀 Publish Reel to Instagram</b> to override and post now:`, { parse_mode: 'HTML' });
+            } else {
+              await telegram.sendMessage(`⚠️ Direct News Reel auto-publish paused: ${pubErr.message}\n\nTap below to publish manually:`);
+            }
+          }
+        }
+        if (!published) {
+          await telegram.sendCarouselPreview(files, carouselData.caption, `📡 NEWS: ${carouselData.topic}`, manifestKey, cdnUrls, false);
+        }
       } catch (err) {
         console.error('News generation error:', err);
         await telegram.sendMessage(`❌ Error generating news breakdown: ${err.message}`);

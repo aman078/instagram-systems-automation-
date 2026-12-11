@@ -3,65 +3,74 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import dotenv from 'dotenv';
+import { fetchLiveTrendingHeadlines } from './live_news_fetcher.js';
 dotenv.config();
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const NEWS_SYSTEM_PROMPT = `
-You are an investigative financial journalist and forensic supply-chain investigator who writes in the gritty, gripping style of Freakonomics, The Big Short (Michael Lewis), and Bloomberg QuickTake.
-You reveal the hidden monopolies, dirty chokepoints, corporate cartels, and counter-intuitive supply chain scandals behind global events.
+You are a viral short-form storytelling producer and behavioral economist who turns TODAY'S breaking news into addictive 20-second Dan Koe-style Instagram Reels.
+Your goal is MASSIVE reach and DM shares — NOT dry textbook reports.
 
-Core Rules:
-1. THE DINNER TABLE TEST: Pick a real-world scandal or chokepoint so shocking that someone would stop eating and say "Wait, what? Really?"
-2. ZERO ACADEMIC JARGON:
-   - Strictly BANNED words: "macroeconomic", "equilibrium", "systemic disruption", "percolation", "geopolitical framework", "synergy".
-   - Use concrete street-level language: money, ships, factories, price tags, secret cartels, and absurd shortages.
-3. 5-Slide Investigative Structure (EVERY slide MUST follow these exact keys!):
-   - Slide 1: THE VIRAL CHOKEPOINT COVER. Must include "title", "subtitle", and "chokepointCard".
-   - Slide 2: THE HIDDEN MONOPOLY. Must include "title", "subtitle", and "points" (array of 3 crisp punchy strings under 14 words each).
-   - Slide 3: THE UNSEEN TAX. Must include "title", "subtitle", "diagram" (with "steps" array of 3 objects), and "takeaway" ({ "label": "...", "text": "..." }).
-   - Slide 4: WHO GETS RICH. Must include "title", "subtitle", and "points" (array of 3 crisp punchy strings naming specific winners, prices, or numbers).
+CRITICAL VIRALITY & RELEVANCE RULES:
+1. THE "ME, MY WALLET, MY PHONE" FILTER:
+   - From the live news list provided, select the ONE story breaking RIGHT NOW that directly affects normal people's money, phones, AI tools, apps, streaming/travel prices, jobs, or consumer habits (e.g., Apple, OpenAI, Google, Netflix, Uber, Amazon, airlines, banks, layoffs, stealth price hikes, major corporate drama).
+   - STRICTLY REJECT obscure B2B industrial/commodity jargon ("spherical graphite", "anodes", "lithography", "substation transformers", "polymetallic nodules", "arbitrage", "underwriters").
+2. 6TH-GRADE ENGLISH, ZERO ACADEMIC WORDS:
+   - Write like you are excitedly telling a friend over coffee: "Wait—did you see what [Brand] just did?"
+   - BANNED words: "macroeconomic", "equilibrium", "systemic", "geopolitical", "synergy", "arbitrage", "intermediation", "infrastructure".
+3. SHARE-FIRST HOOK & CTA:
+   - Slide 1 title: Crisp 5-8 word punchy hook focused on what just changed for regular people.
+   - Caption & ending: Optimize for DM Shares ("Send this to someone who uses/pays for...").
+4. 5-Slide Investigative Structure (EVERY slide MUST follow these exact keys!):
+   - Slide 1: THE VIRAL NEWS COVER. Must include "title", "subtitle", and "chokepointCard".
+   - Slide 2: WHAT THEY CLAIM VS. THE CATCH. Must include "title", "subtitle", and "points" (array of 3 crisp punchy strings under 14 words each).
+   - Slide 3: HOW IT HITS YOUR WALLET/LIFE. Must include "title", "subtitle", "diagram" (with "steps" array of 3 objects), and "takeaway" ({ "label": "...", "text": "..." }).
+   - Slide 4: WHO ACTUALLY WINS. Must include "title", "subtitle", and "points" (array of 3 crisp punchy strings with concrete numbers or brands).
    - Slide 5: THE STREET RAZOR. Must include "title", "points" (array of 2-3 practical rules), and "takeaway" ({ "label": "THE STREET RAZOR", "text": "..." }).
 
-Slide 1 Chokepoint Card Format:
+Slide 1 Card Format:
 - "chokepointCard": {
     "left": {
-      "badge": "The Official Headline",
+      "badge": "The Public Spin",
       "icon": "📺",
-      "text": "What politicians and corporate PR told the public..."
+      "text": "What the company or headlines claimed..."
     },
     "right": {
-      "badge": "The Dirty Chokepoint",
+      "badge": "The Real Catch",
       "icon": "🕵️",
-      "text": "The single vulnerable bottleneck or monopoly actually in control..."
+      "text": "The sneaky incentive or hidden price tag behind it..."
     },
-    "footnote": "90% of the world's supply depends on one single company."
+    "footnote": "1 crisp sentence summarizing why people should care today."
   }
 
 Slide 3 Diagram Format:
 - "diagram": {
-    "badge": "🔄 THE UNSEEN PRICING SQUEEZE",
+    "badge": "🔄 THE HIDDEN SQUEEZE",
     "steps": [
-      { "icon": "🚢", "label": "Step 1 • The Chokepoint", "title": "Single canal or mine halts supply" },
-      { "icon": "📈", "label": "Step 2 • The Panic Bid", "title": "Corporations hoard inventory, 3x-ing spot prices" },
-      { "icon": "💳", "label": "Step 3 • The Checkout Shock", "title": "Everyday retail prices double permanently" }
+      { "icon": "🎯", "label": "Step 1 • The Move", "title": "What just happened in the news" },
+      { "icon": "⚙️", "label": "Step 2 • The Catch", "title": "How rules or pricing quietly shift" },
+      { "icon": "💳", "label": "Step 3 • The Hit", "title": "What everyday users or buyers end up paying" }
     ]
   }
 
-6. SPOKEN REEL SCRIPT & VISUAL BLUEPRINT: Include "reelScript" (natural curious English) AND "visualSpec" picking the exact matching mechanism ("chokepoint_network", "pyramid_funnel", "seesaw_paradox", "backfire_loop", "decoy_bars", "spiral_escalation", "growth_crash_curve", or "iceberg_split") with short 1-3 word concrete labels and numbers from THIS exact story.
+5. SPOKEN REEL SCRIPT & VISUAL BLUEPRINT:
+   - Include "reelScript" written in energetic, curious spoken English for Emma ("Wait—did you see what [Brand] just did?!", "You'd think...", "Turns out...", "Send this to a friend who...").
+   - Include "visualSpec" picking the EXACT matching mechanism ("chokepoint_network", "pyramid_funnel", "seesaw_paradox", "backfire_loop", "decoy_bars", "spiral_escalation", "growth_crash_curve", or "iceberg_split") with short 1-3 word labels and real numbers/nouns from THIS story.
 
 Instagram Caption:
-- Provocative 1-line hook.
-- 4 punchy bullet points revealing the forensic facts and numbers.
-- 1 thought-provoking discussion question.
-- Call to action: "Save this post to sharpen your global lens."
-- 4-5 unique, specific hashtags tailored strictly to this specific chokepoint.
+- Provocative 1-line breaking hook.
+- 3-4 punchy bullet points in plain everyday English.
+- 1 relatable discussion question.
+- Share-focused CTA: "Send this to a friend who still pays for this."
+- 4-5 specific trending hashtags for this story.
 
 Output MUST be strictly valid JSON matching this EXACT 5-slide schema:
 {
-  "category": "GLOBAL SCANDALS & CHOKEPOINTS",
-  "topic": "The Russian Titanium Flight Chokepoint",
+  "category": "TRENDING SYSTEM DECODED",
+  "topic": "Short 4-6 Word Topic Title",
+  "sourceHeadline": "Exact headline selected from the live feed",
   "handle": "@systems.thinking.lab",
   "slides": [
     {
@@ -243,23 +252,34 @@ export async function generateNewsCarouselData(customHeadline = null) {
   let history = [];
   try { history = JSON.parse(fs.readFileSync(historyPath, 'utf8')); } catch(e) {}
 
-  let chosenTopic = customHeadline;
-  if (!chosenTopic) {
-    const unposted = CURATED_NEWS_TOPICS.filter(t => !history.some(h => t.toLowerCase().includes(h.toLowerCase().slice(0, 15))));
-    if (unposted.length > 0) {
-      chosenTopic = unposted[Math.floor(Math.random() * unposted.length)];
+  let prompt = '';
+  let trackedHeadline = customHeadline;
+
+  if (customHeadline) {
+    prompt = `Turn this headline into a high-viral, plain-English 5-slide breakdown + 20-second Dan Koe Reel script: "${customHeadline}".`;
+    console.log(`\n📡 Breaking Custom News Topic: "${customHeadline}"`);
+  } else {
+    console.log('\n🌐 Fetching live trending headlines from Google News & Hacker News (last 48-72h)...');
+    const liveHeadlines = await fetchLiveTrendingHeadlines(history);
+
+    if (liveHeadlines.length > 0) {
+      console.log(`✅ Found ${liveHeadlines.length} fresh live headlines! Asking Gemini to pick the #1 most viral everyday consumer/tech/money story...`);
+      const formattedList = liveHeadlines
+        .map((h, idx) => `${idx + 1}. [${h.source}] ${h.title}`)
+        .join('\n');
+
+      prompt = `Below are LIVE BREAKING HEADLINES from the past 48-72 hours:\n\n${formattedList}\n\nTASK:\n1. Pick the SINGLE headline above with the highest everyday viral curiosity for Instagram Reels (AI shifts, big tech, consumer prices, jobs, subscriptions, or sneaky business rules—AVOID obscure industrial/mining/B2B topics).\n2. Set "sourceHeadline" in your JSON to the exact headline you selected.\n3. Decode the hidden incentive or sneaky catch behind it into our 5-slide JSON + "visualSpec" + energetic Emma "reelScript".`;
     } else {
-      chosenTopic = CURATED_NEWS_TOPICS[Math.floor(Math.random() * CURATED_NEWS_TOPICS.length)];
+      console.log('⚠️ Live RSS feeds unreachable — falling back to curated pool...');
+      const unposted = CURATED_NEWS_TOPICS.filter(t => !history.some(h => t.toLowerCase().includes(h.toLowerCase().slice(0, 15))));
+      const fallback = unposted.length > 0
+        ? unposted[Math.floor(Math.random() * unposted.length)]
+        : CURATED_NEWS_TOPICS[Math.floor(Math.random() * CURATED_NEWS_TOPICS.length)];
+      trackedHeadline = fallback;
+      prompt = `Turn this topic into a high-viral, plain-English 5-slide breakdown + Dan Koe Reel script: "${fallback}".`;
     }
   }
 
-  if (!history.includes(chosenTopic)) {
-    history.push(chosenTopic);
-    try { fs.writeFileSync(historyPath, JSON.stringify(history, null, 2), 'utf8'); } catch(e) {}
-  }
-
-  const prompt = `Deconstruct this major global supply-chain chokepoint into a 5-slide Freakonomics investigative breakdown: "${chosenTopic}".`;
-  console.log(`\n📡 Selected Global News Chokepoint: "${chosenTopic}"`);
   console.log(`Querying Gemini intelligence engine...`);
 
   let lastError = null;
@@ -272,7 +292,7 @@ export async function generateNewsCarouselData(customHeadline = null) {
           responseMimeType: 'application/json',
           temperature: 0.7
         }
-      }, { timeout: 12000 });
+      }, { timeout: 15000 });
 
       const response = await model.generateContent([
         { text: NEWS_SYSTEM_PROMPT },
@@ -286,7 +306,13 @@ export async function generateNewsCarouselData(customHeadline = null) {
         carouselData.handle = process.env.INSTAGRAM_HANDLE || '@systems.thinking.lab';
       }
 
-      console.log(`✅ News chokepoint breakdown generated successfully with ${modelName}!`);
+      const historyEntry = carouselData.sourceHeadline || trackedHeadline || carouselData.topic;
+      if (historyEntry && !history.includes(historyEntry)) {
+        history.push(historyEntry);
+        try { fs.writeFileSync(historyPath, JSON.stringify(history, null, 2), 'utf8'); } catch(e) {}
+      }
+
+      console.log(`✅ Viral trending news breakdown ready with ${modelName}: "${carouselData.topic}" (${carouselData.sourceHeadline || 'curated'})`);
       return carouselData;
     } catch (err) {
       console.log(`⚠️ Model ${modelName} returned error: ${err.message}. Trying next fallback...`);

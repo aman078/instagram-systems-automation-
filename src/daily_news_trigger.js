@@ -46,11 +46,7 @@ async function runDailyNewsPost() {
     saveThreadsPack(carouselData, outputDir);
 
     // 2b. Render Dan Koe vector animated vertical Reel (1080x1920)
-    try {
-      await buildDanKoeReel(carouselData, outputDir);
-    } catch (reelErr) {
-      console.warn('⚠️ Reel generation skipped:', reelErr.message);
-    }
+    const reelPath = await buildDanKoeReel(carouselData, outputDir);
 
     // 3. Stage slides to CDN
     console.log('☁️ Staging news slides to CDN...');
@@ -68,6 +64,7 @@ async function runDailyNewsPost() {
     }
     db[manifestKey] = {
       topic: carouselData.topic,
+      sourceHeadline: carouselData.sourceHeadline || '',
       caption: carouselData.caption,
       cdnUrls: cdnUrls,
       timestamp: new Date().toISOString(),
@@ -77,70 +74,32 @@ async function runDailyNewsPost() {
     fs.mkdirSync(path.dirname(cloudStagingPath), { recursive: true });
     fs.writeFileSync(cloudStagingPath, JSON.stringify(db, null, 2), 'utf8');
 
-    // 4. Autopilot direct publishing to Instagram
-    if (autopilot) {
-      console.log('🚀 Autopilot active: Publishing news breakdown to Instagram...');
+    // 4. Autopilot direct publishing to Instagram as a Dan Koe Animated REEL
+    if (autopilot && reelPath && fs.existsSync(reelPath)) {
+      console.log('🚀 Autopilot active: Publishing Trending News REEL directly to Instagram via rupload...');
       try {
-        const result = await publisher.publishFromUrls(cdnUrls, carouselData.caption);
+        const result = await publisher.publishReel(reelPath, carouselData.caption);
 
         if (result.success) {
-          console.log(`🎉 News breakdown LIVE on Instagram! Post ID: ${result.postId}`);
+          console.log(`🎉 Trending News REEL LIVE on Instagram! Post ID: ${result.postId}`);
 
-          await telegram.sendCarouselPreview(files, carouselData.caption, `📡 NEWS: ${carouselData.topic}`, manifestKey, cdnUrls);
+          await telegram.sendCarouselPreview(files, carouselData.caption, `📡 NEWS REEL: ${carouselData.topic}`, manifestKey, cdnUrls, true, result.postId);
 
-          await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              chat_id: process.env.TELEGRAM_CHAT_ID,
-              text: `📡 [SYSTEM RADAR LIVE] Daily Global News Breakdown is LIVE on Instagram!\n\n📌 Story: ${carouselData.topic}\n🆔 Post ID: ${result.postId}\n🔗 Handle: @systems.thinking.lab\n\n(Autopilot mode is ON: Post was decrypted and published automatically).`
-            })
-          });
-
-          console.log('✅ Daily News Autopilot execution complete!\n');
+          console.log('✅ Daily News Reel Autopilot execution complete!\n');
           return;
         }
       } catch (pubErr) {
-        console.error('⚠️ Direct publish error:', pubErr.message);
+        console.error('⚠️ Direct Reel publish error:', pubErr.message);
         if (pubErr.message.includes('COOLDOWN_ACTIVE')) {
-          console.log('Safety cooldown active: Spacing news post for later window.');
-          await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              chat_id: process.env.TELEGRAM_CHAT_ID,
-              text: `⏳ [Safety Pacing Active] Decrypted news [${carouselData.topic}].\n\nDirect publishing paused: ${pubErr.message}\n\nDraft is staged safely and will post in the next window without risking an Instagram spam flag.`
-            })
-          });
+          console.log('Safety cooldown active: Spacing news Reel for later window.');
+          await telegram.sendMessage(`⏳ <b>[Safety Pacing Active]</b> Compiled news Reel [${carouselData.topic}].\n\n${pubErr.message}\n\nTap Publish below to override:`, { parse_mode: 'HTML' });
         }
       }
     }
 
-    // 5. Fallback or Manual Approval
-    console.log('📱 Dispatching news review draft to Telegram...');
-    await telegram.sendCarouselPreview(files, carouselData.caption, `📡 NEWS: ${carouselData.topic}`, manifestKey, cdnUrls);
-
-    const keyboard = {
-      inline_keyboard: [
-        [
-          { text: '✅ Approve & Publish', callback_data: `approve_${manifestKey}` },
-          { text: '🔄 Regenerate', callback_data: 'regenerate_news' }
-        ],
-        [
-          { text: '🗑️ Discard Draft', callback_data: 'discard' }
-        ]
-      ]
-    };
-
-    await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: process.env.TELEGRAM_CHAT_ID,
-        text: `⚡ Action Required: Click below to publish news breakdown [${carouselData.topic}] to Instagram:`,
-        reply_markup: keyboard
-      })
-    });
+    // 5. Fallback or Manual Approval (sendCarouselPreview already includes Publish Reel / Post Carousel buttons)
+    console.log('📱 Dispatching news draft slides to Telegram for manual approval...');
+    await telegram.sendCarouselPreview(files, carouselData.caption, `📡 NEWS: ${carouselData.topic}`, manifestKey, cdnUrls, false);
 
   } catch (err) {
     console.error('❌ Daily News error:', err.message);
