@@ -9,30 +9,18 @@ dotenv.config();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Top 20 verified high-traffic accounts on Instagram in the behavioral psychology, Freakonomics, and decision-making niche
+// Verified active IG accounts tightly aligned with Path A (Builders, Creatives, Pricing, Ethical Leverage)
 export const TOP_CREATORS = [
-  { handle: 'hubermanlab', name: 'Andrew Huberman', focus: 'Neurobiology, Dopamine Loops, Sleep & Cognitive Energy' },
-  { handle: 'jamesclear', name: 'James Clear', focus: 'Habit Systems, Environmental Friction & Identity Compounding' },
-  { handle: 'steven', name: 'Steven Bartlett', focus: 'Behavioral Economics, Dark Psychology, Founder Insecurities & Dealmaking' },
-  { handle: 'ryanholiday', name: 'Ryan Holiday', focus: 'Stoic Cognitive Models, Ego Traps & Historical Power Dynamics' },
-  { handle: 'markmanson', name: 'Mark Manson', focus: 'The Paradox of Choice, Unintended Emotional Traps & Values Architecture' },
-  { handle: 'adamgrant', name: 'Adam Grant', focus: 'Organizational Psychology, Cognitive Blindspots, Rethinking & Groupthink' },
-  { handle: 'aliabdaal', name: 'Ali Abdaal', focus: 'Productivity Systems, Solopreneur Leverage & Burnout Mechanics' },
-  { handle: 'thechrisdo', name: 'Chris Do', focus: 'Value Perception, Anchoring Psychology, Client Negotiation & Positioning' },
-  { handle: 'visualcapitalist', name: 'Visual Capitalist', focus: 'Resource Monopolies, Global Wealth Chokepoints & Commodity Flows' },
-  { handle: 'raydalio', name: 'Ray Dalio', focus: 'Economic Machines, Debt Cycles, Hard Realities & Algorithmic Decision-Making' },
-  { handle: 'danmartell', name: 'Dan Martell', focus: 'Operational Leverage, Time Architecture & High-Performance Playbooks' },
-  { handle: 'timferriss', name: 'Tim Ferriss', focus: 'Lifestyle Design, Minimum Effective Dose, Fear Setting & Deconstruction' },
-  { handle: 'simonsinek', name: 'Simon Sinek', focus: 'Infinite Games, Institutional Trust, Leadership Incentives & Human Vulnerability' },
-  { handle: 'melrobbins', name: 'Mel Robbins', focus: 'Behavioral Activation, The 5-Second Decision Friction & Overcoming Hesitation' },
-  { handle: 'lexfridman', name: 'Lex Fridman', focus: 'AI Systems, Game Theory, Human Nature & Long-Term Civilization Traps' },
-  { handle: 'theschooloflife', name: 'The School of Life', focus: 'Emotional Intelligence, Relationship Game Theory & Existential Traps' },
-  { handle: 'thinkgrowprosper', name: 'Ruben Chavez', focus: 'Mental Models, Internal Locus of Control & Cognitive Biases' },
-  { handle: 'sahilbloom', name: 'Sahil Bloom', focus: 'Decision Razors, Asymmetric Bets & High-Leverage Living' },
-  { handle: 'visualizevalue', name: 'Jack Butcher', focus: 'Proof of Work, Minimalist Systems Architecture & Productizing Leverage' },
-  { handle: 'alexhormozi', name: 'Alex Hormozi', focus: 'Asymmetric Offers, Incentives, Business Leverage & Market Psychology' },
-  { handle: 'chriswillx', name: 'Chris Williamson', focus: 'Modern Psychology, Status Games, Dating Incentives & Social Paradoxes' },
-  { handle: 'codiesanchez', name: 'Codie Sanchez', focus: 'Boring Monopolies, Cash-Flow Chokepoints & Contrarian Dealmaking' }
+  { handle: 'thedankoe', name: 'Dan Koe', focus: 'One-Person Business Systems, Productizing Knowledge & Digital Leverage' },
+  { handle: 'thechrisdo', name: 'Chris Do', focus: 'Creative Pricing Psychology, Value Positioning & Client Negotiation' },
+  { handle: 'hormozi', name: 'Alex Hormozi', focus: 'Irresistible Offers, Distribution Leverage & Business Incentives' },
+  { handle: 'aliabdaal', name: 'Ali Abdaal', focus: 'Creator Economy, Anti-Burnout Leverage & Escaping Hourly Work' },
+  { handle: 'sahilbloom', name: 'Sahil Bloom', focus: 'Decision Razors, Wealth Systems & Asymmetric Career Bets' },
+  { handle: 'danmartell', name: 'Dan Martell', focus: 'Buying Back Your Time, Automation & Scalable Offers' },
+  { handle: 'codiesanchez', name: 'Codie Sanchez', focus: 'Ownership Over Labor, Cash-Flow Systems & Practical Economics' },
+  { handle: 'steven', name: 'Steven Bartlett', focus: 'Founder Psychology, Audience Trust & Behavioral Incentives' },
+  { handle: 'visualizevalue', name: 'Jack Butcher', focus: 'Build Once Sell Twice, Visual Leverage & Permissionless Craft' },
+  { handle: 'jamesclear', name: 'James Clear', focus: 'Habit Architecture, Environmental Friction & Compounding Systems' }
 ];
 
 /**
@@ -104,8 +92,19 @@ Return ONLY a valid JSON array of objects with the exact schema:
       const response = await model.generateContent(prompt);
       let text = response.response.text().trim();
       const results = JSON.parse(text);
+      // Enforce verified handles and clean Instagram profile URLs so Telegram links never 404
+      const normalized = (Array.isArray(results) ? results : []).map((item, idx) => {
+        const ref = selected[idx] || selected[0];
+        const cleanHandle = ref.handle;
+        return {
+          ...item,
+          handle: cleanHandle,
+          name: item.name || ref.name,
+          instagramUrl: `https://www.instagram.com/${cleanHandle}/`
+        };
+      });
       console.log(`✅ [CommentRadar] Successfully generated insights using ${modelName}!`);
-      return results;
+      return normalized;
     } catch (err) {
       console.log(`⚠️ [CommentRadar] Model ${modelName} failed (${err.message}). Trying fallback...`);
       lastError = err;

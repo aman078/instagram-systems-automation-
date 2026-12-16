@@ -26,7 +26,7 @@ export function buildThreadsPack(carouselData) {
   const post2 = steps
     ? `The hidden chain reaction:\n\n${steps}`
     : (s3.subtitle || 'Follow the incentive trail and the outcome becomes predictable.');
-  const post3 = `The Street Razor:\n"${razor}"\n\nWe break down hidden incentives & confidence games daily on IG: @systems.thinking.lab`;
+  const post3 = `The Street Razor:\n"${razor}"\n\nComment SYSTEM on IG (@systems.thinking.lab) for full visual playbooks built for creators & builders.`;
 
   return {
     topic: carouselData.topic,

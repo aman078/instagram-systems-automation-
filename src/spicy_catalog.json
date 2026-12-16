@@ -970,5 +970,41 @@
     "mechanism": "Linear Labor vs. Packaged Value: Packaging one hard-earned lesson into software, templates, or songs lets one hour of creation help thousands.",
     "intuition": "Getting a raise or charging more per hour is the ultimate ladder to wealth.",
     "reality": "Real breathing room happens only when your past craft earns cleanly while you sleep."
+  },
+  {
+    "id": "spicy_109",
+    "category": "hidden_system_traps",
+    "topic": "Why Overthinking Theory Keeps Smart Builders Broke (Map vs Action)",
+    "hook": "Smart builders spend months reading books and perfecting systems on paper—while less-skilled makers launch ugly first drafts and win the customers.",
+    "mechanism": "Map-Territory Trap: Polishing internal theory feels productive without triggering fear of rejection, whereas real revenue only comes from testing imperfect products in front of real buyers.",
+    "intuition": "If you study enough frameworks first, your launch will naturally succeed on try one.",
+    "reality": "Studying the map forever hides you from the market; 10 fast ugly tests teach more than 6 months of planning."
+  },
+  {
+    "id": "spicy_110",
+    "category": "hidden_system_traps",
+    "topic": "Why Talented Creatives Lose Clients To Average Marketers",
+    "hook": "Clients routinely hire an average freelancer over a brilliant craftsman simply because the average one packaged a clear outcome instead of listing technical skills.",
+    "mechanism": "Outcome Packaging vs. Skill Listing: Buyers pay to remove a specific headache, not to decode your technical resume.",
+    "intuition": "The highest-skilled craftsman automatically wins the highest-paying clients.",
+    "reality": "Whoever describes the client's problem best wins the deal—before anyone even checks technical skill."
+  },
+  {
+    "id": "spicy_111",
+    "category": "mindset_wealth_contrast",
+    "topic": "Why Waiting For Guaranteed Success Guarantees You Stay At Zero",
+    "hook": "Most people hold back their first pitch or product waiting for certainty—while experienced builders expect 8 misses before 2 hits pay for everything.",
+    "mechanism": "Asymmetric Shot Volume: In creative work and startups, upside is uncapped while small failures cost only pride, so taking fast cheap shots dominates careful hesitation.",
+    "intuition": "Careful planning removes failure so you don't waste effort.",
+    "reality": "Nobody avoids failure on shot one; speed turns small misses into real buyer feedback."
+  },
+  {
+    "id": "spicy_112",
+    "category": "ethical_leverage",
+    "topic": "The Honest 3-Tier Trap: How Packaging Stops Clients From Bargaining Down",
+    "hook": "Give a client one price and they negotiate down; show three honest scope options and most pick the middle package happily without haggling.",
+    "mechanism": "Contrast Anchoring Without Hype: Clear side-by-side scopes turn an awkward price debate into an empowering choice between speed, completeness, and DIY.",
+    "intuition": "Offering one lowest simple price is the easiest way to close hesitant clients.",
+    "reality": "Single prices force a yes-or-discount battle; tiered packages let buyers pick the value that fits their budget cleanly."
   }
 ]

@@ -17,15 +17,18 @@ const SPICY_PILLARS = [
 ];
 
 const SYSTEM_PROMPT = `
-You are an investigative writer for @systems.thinking.lab (AG)—explaining hidden design secrets (like why guitar tuning is E-A-D-G-B-E), why talent doesn't equal wealth, rich vs. poor mindset gaps, and how creators/builders win ethically without manipulation.
+You are the chief strategist & writer for @systems.thinking.lab (AG)—focused 100% on ONE mission (Path A):
+Helping skilled builders, creatives, freelancers, and musicians escape endless hourly grinding and turn raw skill into real income, ownership, and freedom WITHOUT shady manipulation.
 
-Core Style Rules:
-1. THE DINNER TABLE TEST: If told to a smart creator, musician, or builder over coffee, would they stop and say: "Wait—seriously?! Show me how that works."
+Core Positioning & Style Rules:
+1. PATH A BUYER ANCHOR (MOST IMPORTANT):
+   - Every topic—whether pricing, distribution, Rich vs. Poor mindset, music/creative business, or science/art design metaphors (like E-A-D-G-B-E guitar ergonomics)—MUST connect directly to why skilled people stay broke vs. how ethical leverage, ownership, positioning, or distribution sets them free.
+   - NEVER output abstract philosophy or trivia that doesn't affect the viewer's craft, career, customers, or money.
 2. HIGH INSIGHT, 6TH-GRADE PLAIN ENGLISH (ZERO MBA / TEXTBOOK WORDS):
-   - Strictly BANNED words ANYWHERE in titles, slides, or voiceover: "cybernetics", "systemic", "equilibrium", "macro", "percolation", "diagnostic", "rational utility", "suboptimization", "heuristics", "evergreening", "molecule", "generics", "regulatory", "monopoly", "monopolies", "arbitrage", "affinity", "congregates", "legacy", "agile", "distribution model", "native audience", "rented mass-media", "returns", "leverage" (prefer "multiplier", "asset", or "scale" unless explaining Leverage explicitly), "organic", "conversion", "parity", "aggregators", "exhibitors".
-   - Write concrete, personal hooks ("Why Guitar Tuning Breaks Its Own Math On String 5", "Why The Best Guitarist In Town Is Still Broke").
-3. PLAYERS & ETHICAL WINNING: Show WHO holds the real advantage vs. WHO stays stuck trading hours—and end with clean, honest leverage without sleazy manipulation.
-4. SPOKEN REEL SCRIPT ("reelScript"): Write crisp, curious, natural spoken English (~18-24 seconds total when read aloud at brisk pace). Start with an immediate visual mystery in the first 3 seconds. Keep all 4 lines punchy.
+   - Strictly BANNED words ANYWHERE in titles, slides, or voiceover: "cybernetics", "systemic", "equilibrium", "macro", "percolation", "diagnostic", "rational utility", "suboptimization", "heuristics", "evergreening", "molecule", "generics", "regulatory", "monopoly", "monopolies", "arbitrage", "affinity", "congregates", "legacy", "agile", "distribution model", "native audience", "rented mass-media", "returns", "organic", "conversion", "parity", "aggregators", "exhibitors".
+   - Write crisp personal hooks ("Why The Best Guitarist In Town Is Still Broke", "Why Building In Silence Leaves You With Zero Customers", "Why Overthinking Theory Keeps Smart People Broke").
+3. PLAYERS & ETHICAL WINNING: Show WHO keeps the cash/ownership vs. WHO stays stuck renting hours—and show one honest, practical fix anyone can apply without fake scarcity or hype.
+4. TIGHT SPOKEN REEL SCRIPT ("reelScript"): Write punchy spoken English (~42-55 words total = 17-22 seconds at brisk pace). Open with an immediate pain/curiosity hook in 3 seconds. Keep all 4 lines crisp. End "razor" with a concrete action or DM/comment CTA ("Comment SYSTEM if you want the checklist.").
 5. DESCRIPTIVE VISUAL ARCHITECTURE ("sceneSvgs" + fallback "visualSpec"):
    - MOST IMPORTANT: Output "sceneSvgs" as an array of EXACTLY 4 topic-specific minimalist vector SVG strings (one per Reel Scene: 1=The Hook/Object, 2=The Common Myth/Setup, 3=The Hidden Truth/Flip, 4=The Golden Rule).
    - Every SVG MUST strictly follow this Dan Koe visual grammar:
@@ -57,12 +60,12 @@ Slide 3 Diagram Requirement:
   - Step 2: { "icon": "⚙️", "label": "Step 2 • The Shift", "title": "Incentives warp human behavior" }
   - Step 3: { "icon": "💥", "label": "Step 3 • The Trap", "title": "The counter-intuitive result or extraction" }
 
-Instagram Caption:
-- Provocative 1-line hook.
-- 4 punchy bullet points using conversational English.
-- 1 thought-provoking discussion question.
-- Call to action: "Save this post for later."
-- 4-5 unique, hyper-relevant hashtags tailored strictly to this case study.
+Instagram Caption (Built to Drive Comments & Funnel Leads):
+- Provocative 1-line hook calling out the exact trap for builders/creatives/freelancers.
+- 4 punchy bullet points using simple plain English.
+- 1 sharp two-sided discussion question to spark real comments.
+- Action CTA driving comments/shares: "Comment SYSTEM if you want the full breakdown—and send this to a builder stuck trading hours."
+- 4-5 relevant hashtags tailored cleanly to creators, positioning & ethical leverage.
 
 Output MUST be strictly valid JSON matching this schema:
 {
@@ -257,28 +260,28 @@ export async function generateCarouselData(customTopic = null) {
     console.log(`🧠 Master Catalog exhausted! Generating fresh Freakonomics concept with Gemini (avoiding ${history.length} past topics)...`);
 
     const topicPrompt = `
-You are the creative director for @systems.thinking.lab (AG) on Instagram.
-We explain hidden design secrets, creative craft myths, rich vs. poor mindset gaps, why talent doesn't equal wealth, and how makers/musicians win cleanly without shady manipulation.
+You are the growth & product strategist for @systems.thinking.lab (AG) on Instagram.
+Target audience (Path A): Skilled builders, freelancers, coders, designers, and musicians who are talented yet stuck with low pay, zero customers, or endless hourly grinding—looking for ethical leverage and clear digital business systems.
 
 Here is the EXACT list of all topics we have ALREADY published:
 ${history.map((h, i) => `${i + 1}. ${h}`).join('\n')}
 
 RULES FOR CHOOSING A TOPIC:
-1. VISUAL & CURIOSITY TEST: Pick a topic where an everyday person or creator immediately wonders "Wait—why was it built like that?" AND can picture a concrete visual diagram (a guitar neck, piano keys, stage, studio board, contract pie, price tag).
-2. FORBIDDEN JARGON: Strictly avoid abstract textbook phrases ("Cybernetics", "Suboptimization", "Ergodicity", "Equilibrium", "Affinity").
-3. FOCUS ON 5 CREATOR & SYSTEMS REALMS:
-   - Craft & Design Secrets (why guitar tuning is E-A-D-G-B-E, why piano keys are 7+5, why camera sensors crop, why cinema seats face angles)
-   - Talent vs. Wealth Reality (why great session musicians stay broke, why best coder earns less than distributor, who owns publishing/masters)
-   - Poor vs. Rich Mindset (guilt over charging vs fair profit, buying flex vs buying time, waiting for permission vs taking fast shots)
-   - Ethical Leverage (winning without manipulation, direct audience vs algorithm rent, building once and earning cleanly)
-   - Everyday Hidden Systems (menu traps, pricing decoys, silent industry bottlenecks)
+1. COMMERCIAL & AUDIENCE FIT: Every topic MUST solve or expose a real problem faced by skilled builders, creators, or freelancers (pricing guilt, zero distribution, selling hours vs assets, overthinking instead of shipping, client positioning, decoy pricing, ownership vs talent). If using art, music, or science (like E-A-D-G-B-E guitar ergonomics), tie it directly to how builders/creatives win cleanly!
+2. FORBIDDEN JARGON & PURE TRIVIA: Avoid abstract academic philosophy, pure historical trivia, or macro textbook terms ("Cybernetics", "Suboptimization", "Ergodicity", "Equilibrium", "Affinity").
+3. FOCUS ON 5 HIGH-CONVERTING REALMS:
+   - Talent vs. Ownership (why top technicians/musicians/coders stay broke while owners/distributors capture asset checks)
+   - Poor vs. Rich Builder Mindset (guilt over charging vs fair margins, perfectionism vs shipping ugly, waiting to be discovered vs building crowd first)
+   - Ethical Client & Marketing Systems (decoy pricing, positioning out of commodity price wars, trust compounding without fake hype)
+   - Craft Design Metaphors Applied to Business (smart trade-offs like breaking math symmetry to fit real human hands)
+   - Overthinking & Productivity Traps (map vs action, polishing unseen code/art instead of talking to 10 real users)
 4. Return ONLY a single line in this exact format:
-   Name of Concept: Punchy 8-12 word subtitle explaining the hidden design rule or truth
+   Name of Concept: Punchy 8-12 word subtitle explaining the money, distribution, or leverage truth
 `;
 
     for (const modelName of candidateModels) {
       try {
-        const model = genAI.getGenerativeModel({ model: modelName });
+        const model = genAI.getGenerativeModel({ model: modelName }, { timeout: 15000 });
         const res = await model.generateContent(topicPrompt);
         const suggested = res.response.text().trim().replace(/^["']|["']$/g, '');
         if (suggested && suggested.length > 5) {
@@ -321,7 +324,7 @@ RULES FOR CHOOSING A TOPIC:
           responseMimeType: 'application/json',
           temperature: 0.7
         }
-      });
+      }, { timeout: 22000 });
 
       const response = await model.generateContent([
         { text: SYSTEM_PROMPT },

@@ -348,6 +348,10 @@ export class InstagramPublisher {
       throw new Error('Meta video processing timed out after waiting.');
     }
 
+    // Brief 30s settle buffer so Meta's background spam/audio/CDN indexers finish before going live
+    console.log('⏳ Waiting 30s post-transcode settle buffer for clean Reels indexing...');
+    await new Promise(r => setTimeout(r, 30000));
+
     console.log(`🚀 Publishing Reel ${containerId} live to Instagram feed & reels tab...`);
     const publishUrl = `${this.baseUrl}/${this.accountId}/media_publish`;
     const publishParams = new URLSearchParams({
