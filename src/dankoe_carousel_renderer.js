@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import puppeteer from 'puppeteer';
-import { pickVisualArchetype, extractLabels } from './dankoe_reel_renderer.js';
+import { pickVisualArchetype, extractLabels, sanitizeSceneSvg } from './dankoe_reel_renderer.js';
 
 function escapeHtml(str) {
   return String(str || '')
@@ -328,16 +328,18 @@ function buildSlideBodyHtml(slideIdx, slide, carouselData, archetype, theme, lab
   const accent = theme.accent;
   const danger = theme.danger;
 
-  // SLIDE 1: Hero Cover with Custom Vector Diagram
+  // SLIDE 1: Hero Cover with Custom Option-B SVG Diagram (or fallback geometric SVG)
   if (slideIdx === 0) {
     const se = slide.selfExplainer || slide.chokepointCard || {};
     const footnote = se.footnote || slide.takeaway?.text || '';
+    const customSvg = sanitizeSceneSvg(carouselData?.sceneSvgs?.[0]);
+    const heroGraphic = customSvg || buildCoverSvg(archetype, theme, labels);
     return `
       <div class="cover-stage">
         <div class="kicker-pill">${escapeHtml(slide.tag || carouselData.category || 'SYSTEMS STUDY')}</div>
         <h1 class="hero-title">${formatHeadlineWithAccent(slide.title || carouselData.topic)}</h1>
         <p class="hero-sub">${escapeHtml(slide.subtitle || '')}</p>
-        <div class="svg-frame">${buildCoverSvg(archetype, theme, labels)}</div>
+        <div class="svg-frame">${heroGraphic}</div>
         ${footnote ? `<div class="cover-insight">“${escapeHtml(footnote)}”</div>` : ''}
       </div>
     `;

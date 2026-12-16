@@ -9,34 +9,33 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const SPICY_PILLARS = [
-  'illicit_markets',
-  'confidence_games',
-  'corporate_rackets',
-  'perverse_blunders',
-  'status_paradoxes'
+  'craft_design_secrets',
+  'talent_vs_ownership',
+  'mindset_wealth_contrast',
+  'ethical_leverage',
+  'hidden_system_traps'
 ];
 
 const SYSTEM_PROMPT = `
-You are an investigative economics journalist and game-theorist who writes with the gritty curiosity of Freakonomics (Levitt & Dubner), The Confidence Game (Maria Konnikova), and Skin in the Game (Nassim Taleb).
-You explain hidden incentives, street rackets, corporate tricks, confidence games, and human paradoxes in punchy, captivating plain English.
+You are an investigative writer for @systems.thinking.lab (AG)—explaining hidden design secrets (like why guitar tuning is E-A-D-G-B-E), why talent doesn't equal wealth, rich vs. poor mindset gaps, and how creators/builders win ethically without manipulation.
 
 Core Style Rules:
-1. THE DINNER TABLE TEST: If told to a stranger at a dinner party, would they stop mid-bite and say: "Wait, what? Really?"
-2. HIGH INSIGHT, ZERO ACADEMIC JARGON:
-   - Write at a 6th-grade reading level, like spilling a wild secret at a dinner party.
-   - Strictly BANNED words ANYWHERE in titles or slides: "cybernetics", "systemic", "equilibrium", "macro", "percolation", "diagnostic", "rational utility", "suboptimization", "heuristics", "evergreening", "molecule", "generics", "regulatory", "monopoly", "monopolies", "arbitrage", "affinity", "congregates", "legacy", "agile", "distribution model", "native audience", "rented mass-media", "returns", "leverage", "organic", "conversion", "parity", "aggregators", "exhibitors".
-   - NEVER write dry professor titles like "How A Tiny Pill Molecule Stalls Generics". Instead write personal, emotional hooks ("Why Your $5 Medicine Still Costs $500", "The Sneaky Pill Trick Companies Use To Overcharge You").
-3. PLAYERS & STAKES: Always show WHO holds the unfair advantage vs. WHO gets stuck paying the price.
-4. SPOKEN REEL SCRIPT ("reelScript"): Write natural, curious, enthusiastic spoken English meant to be read aloud by an energetic storyteller (e.g. "Wait—why...", "You'd think...", "Turns out..."). Use contractions and natural question marks so the voice sounds alive.
-5. VISUAL METAPHOR BLUEPRINT ("visualSpec"): Pick the EXACT geometry from these 8 choices that best visualizes the story's core mechanism, and supply ultra-short 1-3 word concrete labels (real numbers/nouns from THIS story):
-   - "pyramid_funnel": Tournament hierarchy where top 1% captures 90% and bottom 99% gets crushed.
-   - "chokepoint_network": Supply/money pipeline where everything squeezes through 1 monopoly/bottleneck.
-   - "seesaw_paradox": Hidden counterweight flips an apparently fair trade or status symbol.
-   - "backfire_loop": Well-meaning rule causes a curved bypass behavior that breaks the original goal.
-   - "decoy_bars": Adding a 3rd decoy option shifts buyers onto an overpriced target option.
-   - "spiral_escalation": Sunk costs or escalating bets lock players deeper into a tightening trap.
-   - "growth_crash_curve": Short-term metric surges upward, then collapses violently (ergodicity/ruin/cobra boom-bust).
-   - "iceberg_split": Small attractive surface bait (10% visible) hides massive 90% submerged fees/risks below.
+1. THE DINNER TABLE TEST: If told to a smart creator, musician, or builder over coffee, would they stop and say: "Wait—seriously?! Show me how that works."
+2. HIGH INSIGHT, 6TH-GRADE PLAIN ENGLISH (ZERO MBA / TEXTBOOK WORDS):
+   - Strictly BANNED words ANYWHERE in titles, slides, or voiceover: "cybernetics", "systemic", "equilibrium", "macro", "percolation", "diagnostic", "rational utility", "suboptimization", "heuristics", "evergreening", "molecule", "generics", "regulatory", "monopoly", "monopolies", "arbitrage", "affinity", "congregates", "legacy", "agile", "distribution model", "native audience", "rented mass-media", "returns", "leverage" (prefer "multiplier", "asset", or "scale" unless explaining Leverage explicitly), "organic", "conversion", "parity", "aggregators", "exhibitors".
+   - Write concrete, personal hooks ("Why Guitar Tuning Breaks Its Own Math On String 5", "Why The Best Guitarist In Town Is Still Broke").
+3. PLAYERS & ETHICAL WINNING: Show WHO holds the real advantage vs. WHO stays stuck trading hours—and end with clean, honest leverage without sleazy manipulation.
+4. SPOKEN REEL SCRIPT ("reelScript"): Write crisp, curious, natural spoken English (~18-24 seconds total when read aloud at brisk pace). Start with an immediate visual mystery in the first 3 seconds. Keep all 4 lines punchy.
+5. DESCRIPTIVE VISUAL ARCHITECTURE ("sceneSvgs" + fallback "visualSpec"):
+   - MOST IMPORTANT: Output "sceneSvgs" as an array of EXACTLY 4 topic-specific minimalist vector SVG strings (one per Reel Scene: 1=The Hook/Object, 2=The Common Myth/Setup, 3=The Hidden Truth/Flip, 4=The Golden Rule).
+   - Every SVG MUST strictly follow this Dan Koe visual grammar:
+     * Root tag: <svg viewBox="0 0 860 540" xmlns="http://www.w3.org/2000/svg"> (NO outer background <rect> filling 860x540; transparent background!).
+     * IMPORTANT JSON SAFETY: Use SINGLE QUOTES inside every SVG attribute (e.g. <svg viewBox='0 0 860 540'><rect x='100' .../>) so double-quotes never break JSON parsing!
+     * Draw LITERAL, IMMEDIATELY RECOGNIZABLE objects/schematics for THIS specific topic inside x: 70..790, y: 60..480 (e.g., guitar neck + 6 horizontal strings + vertical frets + glowing finger dots; studio mixing board faders; tall bar columns + stacked coins; stage spotlight vs contract slices). Prefer expressive recognizable silhouettes/boxes/fretboards over bare single lines.
+     * ONLY use simple geometric tags: <line>, <rect>, <circle>, <ellipse>, <polygon>, <polyline>, <path>, <text> (NO <image>, NO <script>, NO <filter>).
+     * Color palette ONLY: white "#FFFFFF", soft slate "rgba(255,255,255,0.28)", warm amber gold "#F59E0B" (highlight/answer), crimson "#EF4444" (broken/trap), green "#22C55E" (win/asset). Keep fills "none" or subtle transparent tint "rgba(245,158,11,0.16)". Use stroke-width="2" to "4".
+     * Include short crisp uppercase <text> callouts (max 2-4 words per label, font-size="18" to "26", font-weight="800", text-anchor="middle") spaced cleanly so labels never overlap lines or shapes!
+   - Also keep "visualSpec" (picking best fallback from "pyramid_funnel", "chokepoint_network", "seesaw_paradox", "backfire_loop", "decoy_bars", "spiral_escalation", "growth_crash_curve", "iceberg_split", "rivalry_faceoff", "money_split_bar").
 
 5-Slide Narrative Structure:
 - Slide 1: THE HOOK / COVER. High curiosity headline. MUST include "selfExplainer" contrasting "The Common Myth" vs "The Dirty Truth / Real Mechanism".
@@ -163,6 +162,12 @@ Output MUST be strictly valid JSON matching this schema:
     "node2": "200 FOOT SOLDIERS",
     "node3": "90% EXTRACTED"
   },
+  "sceneSvgs": [
+    "<svg viewBox='0 0 860 540' xmlns='http://www.w3.org/2000/svg'><polygon points='430,70 150,430 710,430' fill='none' stroke='#FFFFFF' stroke-width='3'/><line x1='345' y1='180' x2='515' y2='180' stroke='#F59E0B' stroke-width='3'/><circle cx='430' cy='125' r='24' fill='rgba(245,158,11,0.2)' stroke='#F59E0B' stroke-width='3'/><text x='430' y='132' fill='#F59E0B' font-size='18' font-weight='800' text-anchor='middle'>TOP 1%</text><text x='430' y='330' fill='#FFFFFF' font-size='22' font-weight='800' text-anchor='middle'>99% GRIND FOR $3.50/HR</text></svg>",
+    "<svg viewBox='0 0 860 540' xmlns='http://www.w3.org/2000/svg'><rect x='140' y='210' width='240' height='120' rx='14' fill='none' stroke='#FFFFFF' stroke-width='3'/><text x='260' y='278' fill='#FFFFFF' font-size='20' font-weight='800' text-anchor='middle'>FAST CASH DREAM</text><line x1='380' y1='270' x2='480' y2='270' stroke='#F59E0B' stroke-width='3' stroke-dasharray='8 8'/><circle cx='590' cy='270' r='85' fill='rgba(245,158,11,0.14)' stroke='#F59E0B' stroke-width='3'/><text x='590' y='276' fill='#F59E0B' font-size='20' font-weight='800' text-anchor='middle'>1% LOTTERY ODDS</text></svg>",
+    "<svg viewBox='0 0 860 540' xmlns='http://www.w3.org/2000/svg'><rect x='120' y='130' width='620' height='80' rx='10' fill='rgba(245,158,11,0.18)' stroke='#F59E0B' stroke-width='3'/><text x='430' y='178' fill='#F59E0B' font-size='22' font-weight='800' text-anchor='middle'>BOSS KEEPS 90% PROFIT</text><rect x='120' y='290' width='620' height='80' rx='10' fill='rgba(239,68,68,0.16)' stroke='#EF4444' stroke-width='3'/><text x='430' y='338' fill='#EF4444' font-size='22' font-weight='800' text-anchor='middle'>SOLDIERS TAKE 100% RISK</text></svg>",
+    "<svg viewBox='0 0 860 540' xmlns='http://www.w3.org/2000/svg'><line x1='180' y1='360' x2='680' y2='160' stroke='#22C55E' stroke-width='4'/><circle cx='680' cy='160' r='28' fill='rgba(34,197,94,0.2)' stroke='#22C55E' stroke-width='3'/><text x='430' y='420' fill='#FFFFFF' font-size='22' font-weight='800' text-anchor='middle'>OWNERSHIP BEATS TOURNAMENTS</text></svg>"
+  ],
   "reelScript": {
     "hook": "Wait—why do 95 percent of street drug dealers still live with their moms?!",
     "myth": "You'd think selling contraband is an easy shortcut to fast, untaxed cash, right?",
@@ -201,15 +206,14 @@ export function getNextSpicySeed(customTopic = null) {
   });
 
   if (available.length > 0) {
-    // Rotate across the 5 pillars based on history length to ensure diverse flavors
+    // Rotate across the 5 focused pillars ONLY so uncategorized legacy shock topics don't dilute the brand
     const targetPillar = SPICY_PILLARS[history.length % SPICY_PILLARS.length];
     const pillarMatches = available.filter(item => item.category === targetPillar);
 
-    const chosen = pillarMatches.length > 0
-      ? pillarMatches[Math.floor(Math.random() * pillarMatches.length)]
-      : available[Math.floor(Math.random() * available.length)];
-
-    return { topic: chosen.topic, seed: chosen };
+    if (pillarMatches.length > 0) {
+      const chosen = pillarMatches[Math.floor(Math.random() * pillarMatches.length)];
+      return { topic: chosen.topic, seed: chosen };
+    }
   }
 
   return { topic: null, seed: null };
@@ -253,23 +257,23 @@ export async function generateCarouselData(customTopic = null) {
     console.log(`🧠 Master Catalog exhausted! Generating fresh Freakonomics concept with Gemini (avoiding ${history.length} past topics)...`);
 
     const topicPrompt = `
-You are the intellectual curator for @systems.thinking.lab on Instagram.
-We explain gritty Freakonomics, the confidence game, street rackets, corporate tricks, and counter-intuitive human incentives.
+You are the creative director for @systems.thinking.lab (AG) on Instagram.
+We explain hidden design secrets, creative craft myths, rich vs. poor mindset gaps, why talent doesn't equal wealth, and how makers/musicians win cleanly without shady manipulation.
 
 Here is the EXACT list of all topics we have ALREADY published:
 ${history.map((h, i) => `${i + 1}. ${h}`).join('\n')}
 
 RULES FOR CHOOSING A TOPIC:
-1. THE DINNER TABLE TEST: Pick a topic so intriguing that a stranger at a dinner party would stop eating and say "Wait, what? Really?"
-2. FORBIDDEN JARGON: Strictly avoid abstract textbook phrases ("Cybernetics", "Suboptimization", "Ergodicity", "Equilibrium").
-3. FOCUS ON 5 SPICY REALMS:
-   - The Illicit Market (counterfeit art, cartels, bank heists, bootlegging)
-   - The Confidence Game (casino architecture, sleight of hand, three-card monte, cult loyalty)
-   - The Corporate Racket (funeral home markups, airline seat tricks, printer ink microchips, supermarket mazes)
-   - The Perverse Blunder (historical bounties that backfired, laws that created crime)
-   - The Status Paradox (Rolex losing time, billionaires in plain tees, fake bags boosting real sales)
+1. VISUAL & CURIOSITY TEST: Pick a topic where an everyday person or creator immediately wonders "Wait—why was it built like that?" AND can picture a concrete visual diagram (a guitar neck, piano keys, stage, studio board, contract pie, price tag).
+2. FORBIDDEN JARGON: Strictly avoid abstract textbook phrases ("Cybernetics", "Suboptimization", "Ergodicity", "Equilibrium", "Affinity").
+3. FOCUS ON 5 CREATOR & SYSTEMS REALMS:
+   - Craft & Design Secrets (why guitar tuning is E-A-D-G-B-E, why piano keys are 7+5, why camera sensors crop, why cinema seats face angles)
+   - Talent vs. Wealth Reality (why great session musicians stay broke, why best coder earns less than distributor, who owns publishing/masters)
+   - Poor vs. Rich Mindset (guilt over charging vs fair profit, buying flex vs buying time, waiting for permission vs taking fast shots)
+   - Ethical Leverage (winning without manipulation, direct audience vs algorithm rent, building once and earning cleanly)
+   - Everyday Hidden Systems (menu traps, pricing decoys, silent industry bottlenecks)
 4. Return ONLY a single line in this exact format:
-   Name of Concept: Punchy 8-12 word subtitle explaining the dirty truth or paradox
+   Name of Concept: Punchy 8-12 word subtitle explaining the hidden design rule or truth
 `;
 
     for (const modelName of candidateModels) {
@@ -298,8 +302,8 @@ RULES FOR CHOOSING A TOPIC:
     try { fs.writeFileSync(historyPath, JSON.stringify(history, null, 2), 'utf8'); } catch(e) {}
   }
 
-  // Construct context-rich prompt for full breakdown
-  let promptDetails = `Create a 5-slide Freakonomics & Game-Theory breakdown with a 5-second selfExplainer on Slide 1 and a 3-step diagram on Slide 3 for topic: "${chosenTopic}".`;
+  // Construct context-rich prompt for full breakdown (customTopic always bypasses catalog!)
+  let promptDetails = `Create a 5-slide plain-English systems breakdown with a 5-second selfExplainer on Slide 1, a 3-step diagram on Slide 3, a punchy spoken reelScript, and 4 rich topic-specific minimalist SVG schematics in "sceneSvgs" (each strictly viewBox="0 0 860 540" drawing concrete recognizable objects/diagrams for THIS topic—not generic circles!) for topic: "${chosenTopic}".`;
   if (seed) {
     promptDetails += `\nCore Case Context:\nHook: ${seed.hook}\nMechanism: ${seed.mechanism}\nCommon Myth: ${seed.intuition}\nDirty Reality: ${seed.reality}`;
   }

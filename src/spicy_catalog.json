@@ -898,5 +898,77 @@
     "mechanism": "Goodhart's Law (Target Distortion): When a measure becomes a target, it ceases to be a good measure.",
     "intuition": "Measuring manufacturing productivity by total tonnage ensures workers produce maximum raw hardware.",
     "reality": "When they changed the quota to total count of nails, the factory produced millions of tiny, useless micro-tacks that bent on first strike."
+  },
+  {
+    "id": "spicy_101",
+    "category": "craft_design_secrets",
+    "topic": "Why Guitar Standard Tuning Is E A D G B E (And Breaks Its Own Rule On String 5)",
+    "hook": "Every guitar jumps 5 half-steps between E, A, D, and G—then suddenly drops to 4 half-steps between G and B.",
+    "mechanism": "Ergonomic Trade-Off: Pure symmetrical fourths (E-A-D-G-C-F) require an impossible 5-fret stretch for barre chords; dropping one string bends math to fit real human fingers.",
+    "intuition": "Standard guitar tuning was picked randomly or because those notes sounded prettiest.",
+    "reality": "Musicians purposefully broke mathematical symmetry on string 2 so full 6-string chords stay within a comfortable 3-fret hand span."
+  },
+  {
+    "id": "spicy_102",
+    "category": "talent_vs_ownership",
+    "topic": "Why The Best Guitarist In Town Stays Broke While Owners Collect Checks",
+    "hook": "Session pros can play rings around stadium stars—yet leave the studio after getting paid once while the catalog owner earns forever.",
+    "mechanism": "Skill Wage vs. Asset Equity: Trading hourly talent pays once per gig; owning publishing, masters, and audience distribution compounds forever.",
+    "intuition": "Practicing 10,000 hours until you are the most skilled musician automatically guarantees financial success.",
+    "reality": "Pure technical skill caps your income at your daily hours; wealth goes to whoever owns the songs, IP, or direct fanbase."
+  },
+  {
+    "id": "spicy_103",
+    "category": "mindset_wealth_contrast",
+    "topic": "Why Poor Mindsets Feel Guilty Charging Full Price While Rich Mindsets Charge Proudly",
+    "hook": "Struggling freelancers apologize before sending a $50 quote, while pros quote $1,500 without blinking.",
+    "mechanism": "Fair Profit as Fuel: Undercharging starves quality, hires nobody, and causes burnout; healthy margins fund better craft and help more clients.",
+    "intuition": "Keeping prices painfully cheap is the kind, humble way to win loyal clients.",
+    "reality": "Undercharging keeps you exhausted and invisible, while confident pricing lets you invest in tools and serve 10x better."
+  },
+  {
+    "id": "spicy_104",
+    "category": "ethical_leverage",
+    "topic": "How Indie Creators Win The Music & Tech Game Without Sleazy Manipulation",
+    "hook": "Record labels and shady gurus push fake scarcity and outrage—yet steady indie builders quietly out-earn them over 3 years.",
+    "mechanism": "Trust Compounding vs. Burn-and-Churn Hype: Manipulation spikes once and destroys trust; honest education + owned email/fan lists build durable customers.",
+    "intuition": "You have to use clickbait, fake urgency, or dirty sales tricks to break out from zero.",
+    "reality": "Teaching useful secrets consistently attracts high-trust fans who buy repeatedly without needing hype."
+  },
+  {
+    "id": "spicy_105",
+    "category": "craft_design_secrets",
+    "topic": "Why Piano Keys Are Split Into 7 White And 5 Black Instead Of 12 Equal Notes",
+    "hook": "Music has 12 equal notes per octave—so why aren't all 12 piano keys identical in a neat row?",
+    "mechanism": "Spatial Pattern Anchoring: Grouping black keys into 2-and-3 clusters lets your hands feel every note blindfolded without counting frets.",
+    "intuition": "Piano keys were separated just to separate sharps and flats from normal notes.",
+    "reality": "Uneven visual landmarks stop your eyes from getting lost on an 88-key stretch of identical white blocks."
+  },
+  {
+    "id": "spicy_106",
+    "category": "talent_vs_ownership",
+    "topic": "How Record Label 'Million-Dollar Advances' Quietly Keep Artists In Debt",
+    "hook": "Signing a $1,000,000 label deal feels like winning the lottery—until the recoupment math leaves the artist owing the label.",
+    "mechanism": "Recoupable Loan Trap: The label deducts studio, video, and marketing costs from the artist's 15% slice, while keeping 85% of gross revenue for themselves.",
+    "intuition": "A label advance is a cash prize rewarding an artist for getting signed.",
+    "reality": "It is a high-risk loan paid back solely from your small royalty percentage—while the label often keeps owning the master forever."
+  },
+  {
+    "id": "spicy_107",
+    "category": "mindset_wealth_contrast",
+    "topic": "Why Building A Product In Silence Keeps Founders Broke At Launch",
+    "hook": "Makers lock themselves in a room for 6 months perfecting code or songs—then launch to zero customers and zero investors.",
+    "mechanism": "Product Blindness vs. Audience First: Investors and buyers rarely notice silent craft; sharing the journey early builds demand before day one.",
+    "intuition": "If the product or music is undeniable, customers will naturally stumble upon it.",
+    "reality": "Great work without distribution sits invisible on a shelf; showing your craft publicly builds the crowd first."
+  },
+  {
+    "id": "spicy_108",
+    "category": "ethical_leverage",
+    "topic": "Why Selling Your Hours Keeps Even Top Musicians And Coders Trapped",
+    "hook": "Doubling your hourly rate still traps your life inside 24 hours a day unless your work splits off from your calendar.",
+    "mechanism": "Linear Labor vs. Packaged Value: Packaging one hard-earned lesson into software, templates, or songs lets one hour of creation help thousands.",
+    "intuition": "Getting a raise or charging more per hour is the ultimate ladder to wealth.",
+    "reality": "Real breathing room happens only when your past craft earns cleanly while you sleep."
   }
 ]

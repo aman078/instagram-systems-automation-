@@ -5,6 +5,41 @@ import puppeteer from 'puppeteer';
 import { generateVoiceover, parseSrtIntoKineticCues } from './voice_generator.js';
 import { getFFmpegPath } from './reel_renderer.js';
 
+export function sanitizeSceneSvg(rawSvg) {
+  if (typeof rawSvg !== 'string') return null;
+  let cleaned = rawSvg
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, '')
+    .replace(/<image[\s\S]*?>/gi, '')
+    .replace(/\son\w+\s*=\s*(['"])[\s\S]*?\1/gi, '')
+    .trim();
+
+  const match = cleaned.match(/<svg[\s\S]*?<\/svg>/i);
+  if (!match) return null;
+  cleaned = match[0];
+
+  // Remove oversized opaque background rects that hide the Dan Koe backdrop
+  cleaned = cleaned.replace(/<rect\b([^>]*?)\/?>(?:<\/rect>)?/gi, (full, attrs) => {
+    const wMatch = attrs.match(/\bwidth\s*=\s*["'](\d+(?:\.\d+)?)["']/i);
+    const hMatch = attrs.match(/\bheight\s*=\s*["'](\d+(?:\.\d+)?)["']/i);
+    const w = wMatch ? parseFloat(wMatch[1]) : 0;
+    const h = hMatch ? parseFloat(hMatch[1]) : 0;
+    if (w >= 680 && h >= 380) return '';
+    return full;
+  });
+
+  // Ensure standard 860x540 viewBox, SVG xmlns & responsive class for carousel & canvas parsing
+  cleaned = cleaned.replace(/<svg\b([^>]*)>/i, (_, attrs) => {
+    let nextAttrs = /viewBox=/i.test(attrs) ? attrs : attrs + ' viewBox="0 0 860 540"';
+    if (!/xmlns=/i.test(nextAttrs)) nextAttrs += ' xmlns="http://www.w3.org/2000/svg"';
+    nextAttrs = nextAttrs.replace(/\s+class\s*=\s*["'][^"']*["']/i, '');
+    return `<svg${nextAttrs} class="hero-svg">`;
+  });
+
+  const shapeCount = (cleaned.match(/<(line|rect|circle|ellipse|polygon|polyline|path|text)\b/gi) || []).length;
+  return shapeCount >= 2 ? cleaned : null;
+}
+
 const VALID_ARCHETYPES = new Set([
   'pyramid_funnel',
   'chokepoint_network',
@@ -137,6 +172,38 @@ const canvas = document.getElementById('stage');
 const ctx = canvas.getContext('2d');
 const W = 1080;
 const H = 1920;
+
+const PARSED_SVGS = (PAYLOAD.sceneSvgs || []).map(svgStr => {
+  if (!svgStr) return null;
+  try {
+    const doc = new DOMParser().parseFromString(svgStr, 'image/svg+xml');
+    const root = doc.documentElement;
+    if (!root || root.querySelector('parsererror')) return null;
+    const items = [];
+    const walk = (node, inherited) => {
+      if (node.nodeType !== 1) return;
+      const tag = node.tagName.toLowerCase();
+      const g = { ...inherited };
+      ['stroke', 'fill', 'stroke-width', 'stroke-dasharray', 'font-size', 'font-weight', 'text-anchor', 'opacity'].forEach(k => {
+        const v = node.getAttribute(k);
+        if (v !== null) g[k] = v;
+      });
+      if (tag === 'svg' || tag === 'g') {
+        Array.from(node.children).forEach(ch => walk(ch, g));
+        return;
+      }
+      const allowed = ['line', 'rect', 'circle', 'ellipse', 'polygon', 'polyline', 'path', 'text'];
+      if (!allowed.includes(tag)) return;
+      const attrs = {};
+      Array.from(node.attributes).forEach(a => { attrs[a.name] = a.value; });
+      items.push({ tag, attrs: { ...g, ...attrs }, text: (node.textContent || '').trim() });
+    };
+    walk(root, {});
+    return items.length >= 2 ? items : null;
+  } catch (e) {
+    return null;
+  }
+});
 
 const clamp01 = x => Math.max(0, Math.min(1, x));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -841,6 +908,105 @@ function renderMoneySplitBar(sceneIdx, localT, sceneDur, globalT) {
   }
 }
 
+function renderCustomSvgScene(items, sceneIdx, localT, sceneDur, globalT) {
+  const num = (v, fb = 0) => {
+    const n = parseFloat(v);
+    return Number.isFinite(n) ? n : fb;
+  };
+  const stageScale = 1.08;
+  const ox = 540 - 430 * stageScale;
+  const oy = 885 - 270 * stageScale;
+
+  // Scene 1 starts largely drawn at Frame 0 for a strong IG thumbnail, then completes smoothly
+  const drawTotalP = sceneIdx === 1
+    ? clamp01(0.75 + localT * 0.45)
+    : easeOutCubic(clamp01(localT / Math.min(1.05, Math.max(0.6, sceneDur * 0.45))));
+
+  ctx.save();
+  ctx.translate(ox, oy);
+  ctx.scale(stageScale, stageScale);
+
+  items.forEach((it, idx) => {
+    const startFrac = (idx / Math.max(1, items.length)) * 0.65;
+    const itemP = clamp01((drawTotalP - startFrac) / 0.35);
+    if (itemP <= 0.01) return;
+
+    const a = it.attrs;
+    const stroke = (a.stroke && a.stroke !== 'none') ? a.stroke : null;
+    const fill = (a.fill && a.fill !== 'none') ? a.fill : null;
+    const sw = num(a['stroke-width'], 2.5);
+    const op = num(a.opacity, 1) * itemP;
+
+    ctx.save();
+    ctx.globalAlpha *= op;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    const glowTarget = stroke || fill || '';
+    if (/#f59e0b|#facc15|#fbbf24|#ef4444|#22c55e/i.test(glowTarget)) {
+      ctx.shadowBlur = 14 + Math.sin(globalT * 4 + idx) * 4;
+      ctx.shadowColor = glowTarget;
+    }
+
+    if (a['stroke-dasharray']) {
+      const dashes = a['stroke-dasharray'].split(/[\s,]+/).map(Number).filter(n => n > 0);
+      if (dashes.length) ctx.setLineDash(dashes);
+    }
+
+    if (it.tag === 'line') {
+      const x1 = num(a.x1), y1 = num(a.y1), x2 = num(a.x2), y2 = num(a.y2);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(lerp(x1, x2, itemP), lerp(y1, y2, itemP));
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = sw; ctx.stroke(); }
+    } else if (it.tag === 'rect') {
+      const rx = num(a.x), ry = num(a.y), rw = num(a.width), rh = num(a.height), rad = num(a.rx, 0);
+      ctx.beginPath();
+      if (rad > 0 && ctx.roundRect) ctx.roundRect(rx, ry, rw, rh, rad);
+      else ctx.rect(rx, ry, rw, rh);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = sw; ctx.stroke(); }
+    } else if (it.tag === 'circle') {
+      const cx = num(a.cx), cy = num(a.cy), r = num(a.r, 6) * lerp(0.75, 1, itemP);
+      ctx.beginPath(); ctx.arc(cx, cy, Math.max(0.5, r), 0, Math.PI * 2);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = sw; ctx.stroke(); }
+    } else if (it.tag === 'ellipse') {
+      ctx.beginPath();
+      ctx.ellipse(num(a.cx), num(a.cy), Math.max(1, num(a.rx, 10)), Math.max(1, num(a.ry, 10)), 0, 0, Math.PI * 2);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = sw; ctx.stroke(); }
+    } else if (it.tag === 'polygon' || it.tag === 'polyline') {
+      const pts = String(a.points || '').trim().split(/[\s,]+/).map(Number).filter(Number.isFinite);
+      if (pts.length >= 4) {
+        ctx.beginPath();
+        ctx.moveTo(pts[0], pts[1]);
+        for (let i = 2; i + 1 < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
+        if (it.tag === 'polygon') ctx.closePath();
+        if (fill && it.tag === 'polygon') { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = sw; ctx.stroke(); }
+      }
+    } else if (it.tag === 'path' && a.d) {
+      const p2d = new Path2D(a.d);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(p2d); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = sw; ctx.stroke(p2d); }
+    } else if (it.tag === 'text' && it.text) {
+      const fs = Math.min(34, Math.max(14, num(a['font-size'], 20)));
+      const fw = a['font-weight'] || '700';
+      const anchor = (a['text-anchor'] || 'start').toLowerCase();
+      ctx.textAlign = anchor === 'middle' ? 'center' : (anchor === 'end' ? 'right' : 'left');
+      ctx.textBaseline = 'middle';
+      ctx.font = fw + ' ' + fs + 'px "Segoe UI", Arial, sans-serif';
+      ctx.fillStyle = fill || stroke || '#FFFFFF';
+      ctx.fillText(it.text, num(a.x), num(a.y));
+    }
+
+    ctx.restore();
+  });
+
+  ctx.restore();
+}
+
 function drawTopHeadline(sceneIdx, localT, sceneDur) {
   const sceneTitles = PAYLOAD.sceneTitles;
   const text = sceneTitles[sceneIdx - 1] || '';
@@ -935,7 +1101,10 @@ window.renderAtFrame = function(frameIdx) {
   ctx.translate(-540, -890);
 
   const geoT = sceneIdx === 1 ? localT + 0.55 : localT;
-  if (PAYLOAD.archetype === 'pyramid_funnel') {
+  const customItems = PARSED_SVGS[sceneIdx - 1];
+  if (customItems && customItems.length >= 2) {
+    renderCustomSvgScene(customItems, sceneIdx, localT, activeDur, globalT);
+  } else if (PAYLOAD.archetype === 'pyramid_funnel') {
     renderPyramidFunnel(sceneIdx, geoT, activeDur, globalT);
   } else if (PAYLOAD.archetype === 'chokepoint_network') {
     renderChokepointNetwork(sceneIdx, geoT, activeDur, globalT);
@@ -1071,6 +1240,10 @@ export async function buildDanKoeReel(carouselData, outputDir) {
   const FPS = 30;
   const totalFrames = Math.ceil(totalDuration * FPS);
 
+  const sanitizedSvgs = Array.isArray(carouselData.sceneSvgs)
+    ? carouselData.sceneSvgs.slice(0, 4).map(s => sanitizeSceneSvg(s))
+    : [];
+
   const payload = {
     fps: FPS,
     totalDuration,
@@ -1078,6 +1251,7 @@ export async function buildDanKoeReel(carouselData, outputDir) {
     handle: carouselData.handle || '@systems.thinking.lab',
     archetype: pickVisualArchetype(carouselData),
     labels: extractLabels(carouselData),
+    sceneSvgs: sanitizedSvgs,
     sceneTitles: scenes.map(s => s.title),
     scenes: scenes.map(s => ({ index: s.index, startTime: s.startTime, slotDuration: s.slotDuration })),
     cues

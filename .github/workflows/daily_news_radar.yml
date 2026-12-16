@@ -1,9 +1,10 @@
-name: Daily Global News System Radar
+name: Daily Global News System Radar (Paused - Manual Dispatch Only)
 
 on:
-  schedule:
-    # 6:30 PM IST is 1:00 PM UTC (Runs Daily, cleanly spaced from morning post)
-    - cron: '0 13 * * *'
+  # Paused scheduled random celebrity/RSS news so @systems.thinking.lab stays 100% focused
+  # on Craft, Wealth Mindset & Ethical Leverage. Re-enable cron below if ever wanted.
+  # schedule:
+  #   - cron: '0 13 * * *'
   workflow_dispatch:
     inputs:
       auto_publish:
