@@ -870,5 +870,31 @@
     "timestamp": "2026-12-15T10:31:36.673Z",
     "isNews": true,
     "autopilot": true
+  },
+  "sample_guitar_tuning": {
+    "topic": "Why Standard Guitar Tuning Is E A D G B E (And Breaks On String 5)",
+    "caption": "Why is the guitar tuned E-A-D-G-B-E instead of pure fifths or fourths?\n\n• String 6 to 5 is 5 frets (E to A).\n• String 5 to 4 is 5 frets (A to D).\n• String 4 to 3 is 5 frets (D to G).\n• But String 3 to 2 suddenly drops to 4 frets (G to B), before jumping back to 5 frets for High E.\n\nIf luthiers kept the math pure with all fourths (E-A-D-G-C-F), scale runs would be symmetrical across every string. But you'd need a five-fret span with your pinky just to voice standard six-string barre chords.\n\nDropping the B string by a single fret warped the fretboard scales forever—but it gave your four fingers the ability to bar six strings and lock root octaves on low and high E.\n\nWhich tool in your craft has an intentional 'flaw' designed solely around human limits?\n\nComment SYSTEM if you want the full breakdown—and share with a builder or musician.\n\n#SystemsThinking #GuitarTuning #DesignTradeoffs #CreatorsAndBuilders #HiddenSystems",
+    "cdnUrls": [
+      "https://iili.io/oAHEhAX.png",
+      "https://iili.io/oAHEwts.png",
+      "https://iili.io/oAHEeVf.png",
+      "https://iili.io/oAHEUSS.png",
+      "https://iili.io/oAHE4R9.png"
+    ],
+    "timestamp": "2026-12-16T06:32:15.184Z",
+    "autopilot": false
+  },
+  "sample_great_guitarist": {
+    "topic": "Why Being A Great Guitarist Does Not Make You Rich",
+    "caption": "Why being world-class at your craft doesn't automatically make you rich.\n\n• The session trap: Elite players trade lightning-fast fingers for flat daily rates.\n• The ownership divide: Copyrights and master recordings collect checks long after the show ends.\n• The universal rule: Programmers, chefs, and surgeons all hit the same ceiling when trading hours for dollars.\n• The street razor: Never trade guaranteed risk for a system where someone else owns your upside.\n\nHow are you shifting your skills into owned assets this year?\n\nComment SYSTEM if you want the full breakdown—and send to someone stuck trading hours.\n\n#SystemsThinking #OwnershipOverLabor #CreatorEconomy #EthicalLeverage #WealthMindset",
+    "cdnUrls": [
+      "https://iili.io/oAHEDlV.png",
+      "https://iili.io/oAHG9OF.png",
+      "https://iili.io/oAHG2WJ.png",
+      "https://iili.io/oAHGKfR.png",
+      "https://iili.io/oAHGqUN.png"
+    ],
+    "timestamp": "2026-12-16T06:32:28.505Z",
+    "autopilot": false
   }
 }
