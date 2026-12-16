@@ -181,8 +181,69 @@ Output MUST be strictly valid JSON matching this schema:
 }
 `;
 
+const STOPWORDS = new Set([
+  'the', 'why', 'how', 'a', 'an', 'to', 'in', 'of', 'on', 'for', 'is', 'are',
+  'and', 'when', 'with', 'from', 'your', 'you', 'that', 'this', 'what', 'into',
+  'by', 'it', 'its', 'never', 'always', 'still', 'just', 'not', 'no', 'make'
+]);
+
+function extractKeywords(text) {
+  return new Set(
+    String(text || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .split(/\s+/)
+      .filter(w => w.length > 2 && !STOPWORDS.has(w))
+  );
+}
+
 /**
- * Loads master catalog of 100+ spicy case studies and picks the optimal unposted seed.
+ * Checks whether a candidate topic duplicates or closely overlaps any past topic.
+ */
+export function isDuplicateTopic(candidate, pastTopics) {
+  const normCand = String(candidate || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (!normCand) return true;
+  const candWords = extractKeywords(candidate);
+
+  return pastTopics.some(past => {
+    const normPast = String(past || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (!normPast) return false;
+    if (normPast.includes(normCand.slice(0, 18)) || normCand.includes(normPast.slice(0, 18))) {
+      return true;
+    }
+    const pastWords = extractKeywords(past);
+    if (candWords.size === 0 || pastWords.size === 0) return false;
+    let shared = 0;
+    for (const w of candWords) {
+      if (pastWords.has(w)) shared++;
+    }
+    const overlapRatio = shared / Math.min(candWords.size, pastWords.size);
+    return shared >= 3 || (shared >= 2 && overlapRatio >= 0.5);
+  });
+}
+
+function loadMergedHistory(historyPath) {
+  let history = [];
+  try { history = JSON.parse(fs.readFileSync(historyPath, 'utf8')); } catch(e) {}
+  if (!Array.isArray(history)) history = [];
+
+  try {
+    const stagedPath = path.join(__dirname, '..', 'output', 'cloud_staged.json');
+    if (fs.existsSync(stagedPath)) {
+      const staged = JSON.parse(fs.readFileSync(stagedPath, 'utf8'));
+      for (const [key, val] of Object.entries(staged || {})) {
+        if (!key.startsWith('news_') && val?.topic && !isDuplicateTopic(val.topic, history)) {
+          history.push(val.topic);
+        }
+      }
+    }
+  } catch (e) {}
+
+  return history;
+}
+
+/**
+ * Loads master catalog and picks the optimal unposted Path-A seed.
  */
 export function getNextSpicySeed(customTopic = null) {
   const catalogPath = path.join(__dirname, 'spicy_catalog.json');
@@ -191,22 +252,14 @@ export function getNextSpicySeed(customTopic = null) {
   let catalog = [];
   try { catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8')); } catch(e) {}
 
-  let history = [];
-  try { history = JSON.parse(fs.readFileSync(historyPath, 'utf8')); } catch(e) {}
+  const history = loadMergedHistory(historyPath);
 
   if (customTopic) {
     return { topic: customTopic, seed: null };
   }
 
-  // Normalize history for flexible deduplication
-  const normalizedHistory = history.map(h => h.toLowerCase().replace(/[^a-z0-9]/g, ''));
-
-  // Filter catalog items that haven't been posted yet
-  const available = catalog.filter(item => {
-    const normTopic = item.topic.toLowerCase().replace(/[^a-z0-9]/g, '');
-    const normId = (item.id || '').toLowerCase();
-    return !normalizedHistory.some(h => h.includes(normTopic.slice(0, 20)) || normTopic.includes(h.slice(0, 20)));
-  });
+  // Filter catalog items that don't duplicate or overlap past topics
+  const available = catalog.filter(item => !isDuplicateTopic(item.topic, history));
 
   if (available.length > 0) {
     // Rotate across the 5 focused pillars ONLY so uncategorized legacy shock topics don't dilute the brand
@@ -248,8 +301,7 @@ export async function generateCarouselData(customTopic = null) {
   ];
 
   const historyPath = path.join(__dirname, '..', 'history.json');
-  let history = [];
-  try { history = JSON.parse(fs.readFileSync(historyPath, 'utf8')); } catch(e) {}
+  const history = loadMergedHistory(historyPath);
 
   // 1. Get spicy seed from 100+ Master Catalog
   const { topic: seedTopic, seed } = getNextSpicySeed(customTopic);
@@ -284,9 +336,9 @@ RULES FOR CHOOSING A TOPIC:
         const model = genAI.getGenerativeModel({ model: modelName }, { timeout: 15000 });
         const res = await model.generateContent(topicPrompt);
         const suggested = res.response.text().trim().replace(/^["']|["']$/g, '');
-        if (suggested && suggested.length > 5) {
+        if (suggested && suggested.length > 5 && !isDuplicateTopic(suggested, history)) {
           chosenTopic = suggested;
-          console.log(`💡 Gemini discovered unique fresh Freakonomics topic: "${chosenTopic}"`);
+          console.log(`💡 Gemini discovered unique fresh topic: "${chosenTopic}"`);
           break;
         }
       } catch (err) {

@@ -198,11 +198,11 @@ async function main() {
         await telegram.sendMessage('🚀 Uploading Reel directly to Meta edge via rupload & awaiting transcode (5-15s)...');
         const result = await publisher.publishReel(reelPath, caption, { force: true });
 
-        // Sync to git in background for record
+        // Sync to git in background for record (including history & logs so GitHub crons never repeat local posts)
         try {
           const repoDir = path.join(__dirname, '..');
-          execSync(`git add -f "output/${folderName}/reel.mp4"`, { cwd: repoDir });
-          execSync(`git commit -m "feat: staged reel for ${folderName} [skip ci]"`, { cwd: repoDir });
+          execSync(`git add -f "output/${folderName}/reel.mp4" history.json news_history.json output/cloud_staged.json publish_log.json`, { cwd: repoDir });
+          execSync(`git commit -m "feat: staged reel and updated history for ${folderName} [skip ci]"`, { cwd: repoDir });
           execSync(`git push origin main`, { cwd: repoDir });
         } catch (e) {}
 
@@ -325,8 +325,8 @@ async function main() {
 
             try {
               const repoDir = path.join(__dirname, '..');
-              execSync(`git add -f "output/${manifestKey}/reel.mp4"`, { cwd: repoDir });
-              execSync(`git commit -m "feat: staged news reel for ${manifestKey} [skip ci]"`, { cwd: repoDir });
+              execSync(`git add -f "output/${manifestKey}/reel.mp4" history.json news_history.json output/cloud_staged.json publish_log.json`, { cwd: repoDir });
+              execSync(`git commit -m "feat: staged news reel and history for ${manifestKey} [skip ci]"`, { cwd: repoDir });
               execSync(`git push origin main`, { cwd: repoDir });
             } catch (e) {}
 
@@ -399,11 +399,11 @@ async function main() {
           try {
             const result = await publisher.publishReel(reelPath, carouselData.caption);
 
-            // Sync git in background
+            // Sync git in background (including history & logs so GitHub crons stay in sync)
             try {
               const repoDir = path.join(__dirname, '..');
-              execSync(`git add -f "output/${manifestKey}/reel.mp4"`, { cwd: repoDir });
-              execSync(`git commit -m "feat: staged reel for ${manifestKey} [skip ci]"`, { cwd: repoDir });
+              execSync(`git add -f "output/${manifestKey}/reel.mp4" history.json output/cloud_staged.json publish_log.json`, { cwd: repoDir });
+              execSync(`git commit -m "feat: staged reel and updated history for ${manifestKey} [skip ci]"`, { cwd: repoDir });
               execSync(`git push origin main`, { cwd: repoDir });
             } catch (e) {}
 
