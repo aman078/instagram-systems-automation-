@@ -351,12 +351,6 @@ RULES FOR CHOOSING A TOPIC:
     }
   }
 
-  // Record into history
-  if (!history.includes(chosenTopic)) {
-    history.push(chosenTopic);
-    try { fs.writeFileSync(historyPath, JSON.stringify(history, null, 2), 'utf8'); } catch(e) {}
-  }
-
   // Construct context-rich prompt for full breakdown (customTopic always bypasses catalog!)
   let promptDetails = `Create a 5-slide plain-English systems breakdown with a 5-second selfExplainer on Slide 1, a 3-step diagram on Slide 3, a punchy spoken reelScript, and 4 rich topic-specific minimalist SVG schematics in "sceneSvgs" (each strictly viewBox="0 0 860 540" drawing concrete recognizable objects/diagrams for THIS topic—not generic circles!) for topic: "${chosenTopic}".`;
   if (seed) {
@@ -388,6 +382,12 @@ RULES FOR CHOOSING A TOPIC:
 
       if (!carouselData.handle) {
         carouselData.handle = process.env.INSTAGRAM_HANDLE || '@systems.thinking.lab';
+      }
+
+      // Only record into history AFTER generation actually succeeds so failed runs never burn topics
+      if (!history.includes(chosenTopic)) {
+        history.push(chosenTopic);
+        try { fs.writeFileSync(historyPath, JSON.stringify(history, null, 2), 'utf8'); } catch(e) {}
       }
 
       console.log(`✅ Generation succeeded with ${modelName}!`);
