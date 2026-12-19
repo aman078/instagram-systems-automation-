@@ -1,0 +1,64 @@
+name: Telegram Cloud Action Runner
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'Telegram callback_data or command action to execute'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  execute_telegram_action:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Install FFmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Setup Python for Voiceover
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Edge-TTS Neural Speech Engine
+        run: pip install edge-tts
+
+      - name: Install Chrome dependencies for Puppeteer
+        run: npx puppeteer browsers install chrome
+
+      - name: Run Telegram Action in Cloud
+        env:
+          TELEGRAM_ACTION: ${{ github.event.inputs.action }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          INSTAGRAM_HANDLE: ${{ secrets.INSTAGRAM_HANDLE }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          INSTAGRAM_ACCOUNT_ID: ${{ secrets.INSTAGRAM_ACCOUNT_ID }}
+        run: node src/telegram_action_runner.js
+
+      - name: Persist History, Staged Reels, and Logs
+        if: always()
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin main || true
+          git add -f output/*/reel.mp4 output/*/caption.txt output/cloud_staged.json history.json news_history.json autopilot.json publish_log.json || true
+          git commit -m "chore(cloud-tg): persist state for telegram action [skip ci]" || echo "No changes to commit"
+          git push origin main || echo "Push skipped"
