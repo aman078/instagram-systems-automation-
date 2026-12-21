@@ -22,11 +22,11 @@ Helping skilled builders, creatives, freelancers, and musicians escape endless h
 
 Core Positioning & Style Rules:
 1. PATH A BUYER ANCHOR (MOST IMPORTANT):
-   - Every topic—whether pricing, distribution, Rich vs. Poor mindset, music/creative business, or science/art design metaphors (like E-A-D-G-B-E guitar ergonomics)—MUST connect directly to why skilled people stay broke vs. how ethical leverage, ownership, positioning, or distribution sets them free.
+   - Every topic—whether pricing, distribution, Rich vs. Poor mindset, creative business, or design trade-offs—MUST connect directly to why skilled people stay broke vs. how ethical leverage, ownership, positioning, or distribution sets them free.
    - NEVER output abstract philosophy or trivia that doesn't affect the viewer's craft, career, customers, or money.
 2. HIGH INSIGHT, 6TH-GRADE PLAIN ENGLISH (ZERO MBA / TEXTBOOK WORDS):
    - Strictly BANNED words ANYWHERE in titles, slides, or voiceover: "cybernetics", "systemic", "equilibrium", "macro", "percolation", "diagnostic", "rational utility", "suboptimization", "heuristics", "evergreening", "molecule", "generics", "regulatory", "monopoly", "monopolies", "arbitrage", "affinity", "congregates", "legacy", "agile", "distribution model", "native audience", "rented mass-media", "returns", "organic", "conversion", "parity", "aggregators", "exhibitors".
-   - Write crisp personal hooks ("Why The Best Guitarist In Town Is Still Broke", "Why Building In Silence Leaves You With Zero Customers", "Why Overthinking Theory Keeps Smart People Broke").
+   - Write crisp, curiosity-driven hooks tailored STRICTLY to the assigned topic (NEVER reuse sample titles or unrelated analogies!).
 3. PLAYERS & ETHICAL WINNING: Show WHO keeps the cash/ownership vs. WHO stays stuck renting hours—and show one honest, practical fix anyone can apply without fake scarcity or hype.
 4. TIGHT SPOKEN REEL SCRIPT ("reelScript"): Write punchy spoken English (~42-55 words total = 17-22 seconds at brisk pace). Open with an immediate pain/curiosity hook in 3 seconds. Keep all 4 lines crisp. End "razor" with a concrete action or DM/comment CTA ("Comment SYSTEM if you want the checklist.").
 5. DESCRIPTIVE VISUAL ARCHITECTURE ("sceneSvgs" + fallback "visualSpec"):
@@ -34,7 +34,7 @@ Core Positioning & Style Rules:
    - Every SVG MUST strictly follow this Dan Koe visual grammar:
      * Root tag: <svg viewBox="0 0 860 540" xmlns="http://www.w3.org/2000/svg"> (NO outer background <rect> filling 860x540; transparent background!).
      * IMPORTANT JSON SAFETY: Use SINGLE QUOTES inside every SVG attribute (e.g. <svg viewBox='0 0 860 540'><rect x='100' .../>) so double-quotes never break JSON parsing!
-     * Draw LITERAL, IMMEDIATELY RECOGNIZABLE objects/schematics for THIS specific topic inside x: 70..790, y: 60..480 (e.g., guitar neck + 6 horizontal strings + vertical frets + glowing finger dots; studio mixing board faders; tall bar columns + stacked coins; stage spotlight vs contract slices). Prefer expressive recognizable silhouettes/boxes/fretboards over bare single lines.
+     * Draw LITERAL, IMMEDIATELY RECOGNIZABLE objects/schematics for THIS specific topic inside x: 70..790, y: 60..480 (e.g., comparison bars, funnel/stairs, email list vs megaphone, contract slices, clock vs equity graph, invoice vs asset box—ONLY draw an instrument/object if the assigned topic itself is about it!). Prefer expressive recognizable silhouettes/boxes over bare single lines.
      * ONLY use simple geometric tags: <line>, <rect>, <circle>, <ellipse>, <polygon>, <polyline>, <path>, <text> (NO <image>, NO <script>, NO <filter>).
      * Color palette ONLY: white "#FFFFFF", soft slate "rgba(255,255,255,0.28)", warm amber gold "#F59E0B" (highlight/answer), crimson "#EF4444" (broken/trap), green "#22C55E" (win/asset). Keep fills "none" or subtle transparent tint "rgba(245,158,11,0.16)". Use stroke-width="2" to "4".
      * Include short crisp uppercase <text> callouts (max 2-4 words per label, font-size="18" to "26", font-weight="800", text-anchor="middle") spaced cleanly so labels never overlap lines or shapes!
@@ -319,7 +319,7 @@ Here is the EXACT list of all topics we have ALREADY published:
 ${history.map((h, i) => `${i + 1}. ${h}`).join('\n')}
 
 RULES FOR CHOOSING A TOPIC:
-1. COMMERCIAL & AUDIENCE FIT: Every topic MUST solve or expose a real problem faced by skilled builders, creators, or freelancers (pricing guilt, zero distribution, selling hours vs assets, overthinking instead of shipping, client positioning, decoy pricing, ownership vs talent). If using art, music, or science (like E-A-D-G-B-E guitar ergonomics), tie it directly to how builders/creatives win cleanly!
+1. COMMERCIAL & AUDIENCE FIT: Every topic MUST solve or expose a real problem faced by skilled builders, creators, or freelancers (pricing guilt, zero distribution, selling hours vs assets, overthinking instead of shipping, client positioning, decoy pricing, ownership vs talent). Tie every metaphor directly to how builders/creatives win cleanly!
 2. FORBIDDEN JARGON & PURE TRIVIA: Avoid abstract academic philosophy, pure historical trivia, or macro textbook terms ("Cybernetics", "Suboptimization", "Ergodicity", "Equilibrium", "Affinity").
 3. FOCUS ON 5 HIGH-CONVERTING REALMS:
    - Talent vs. Ownership (why top technicians/musicians/coders stay broke while owners/distributors capture asset checks)
@@ -352,7 +352,7 @@ RULES FOR CHOOSING A TOPIC:
   }
 
   // Construct context-rich prompt for full breakdown (customTopic always bypasses catalog!)
-  let promptDetails = `Create a 5-slide plain-English systems breakdown with a 5-second selfExplainer on Slide 1, a 3-step diagram on Slide 3, a punchy spoken reelScript, and 4 rich topic-specific minimalist SVG schematics in "sceneSvgs" (each strictly viewBox="0 0 860 540" drawing concrete recognizable objects/diagrams for THIS topic—not generic circles!) for topic: "${chosenTopic}".`;
+  let promptDetails = `Create a 5-slide plain-English systems breakdown with a 5-second selfExplainer on Slide 1, a 3-step diagram on Slide 3, a punchy spoken reelScript, and 4 rich topic-specific minimalist SVG schematics in "sceneSvgs" (each strictly viewBox="0 0 860 540" drawing concrete recognizable objects/diagrams for THIS topic—not generic circles!) for topic: "${chosenTopic}".\nSTRICT ORIGINALITY: Slide 1 title, ALL 5 slides, and ALL 4 SVGs must be 100% unique to "${chosenTopic}". Never reuse example titles like "Why The Best Guitarist/Musician In Town Is Still Broke" or draw guitars/fretboards unless the topic itself is explicitly about guitars.`;
   if (seed) {
     promptDetails += `\nCore Case Context:\nHook: ${seed.hook}\nMechanism: ${seed.mechanism}\nCommon Myth: ${seed.intuition}\nDirty Reality: ${seed.reality}`;
   }
