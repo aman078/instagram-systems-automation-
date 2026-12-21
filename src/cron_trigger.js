@@ -166,8 +166,11 @@ async function runScheduledPost() {
   } catch (err) {
     console.error('❌ Scheduler error:', err.message);
     try {
-      await telegram.sendMessage(`⚠️ <b>[Scheduled Post Failed]</b>\n<code>${String(err.message || err).slice(0, 500)}</code>`, { parse_mode: 'HTML' });
-    } catch (tgErr) {}
+      const safeErr = String(err.message || err).slice(0, 500);
+      await telegram.sendMessage(`⚠️ [Scheduled Post Failed]\n${safeErr}`);
+    } catch (tgErr) {
+      console.error('⚠️ Failed to send Telegram error alert:', tgErr.message);
+    }
     process.exitCode = 1;
   }
 }

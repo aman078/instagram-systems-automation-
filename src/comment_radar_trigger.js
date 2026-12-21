@@ -29,11 +29,11 @@ async function runCommentRadarTrigger() {
   } catch (err) {
     console.error('❌ Failed to run comment radar:', err);
     try {
-      await telegram.sendMessage(
-        `⚠️ <b>[Comment Radar Failed]</b>\n<code>${String(err.message || err).slice(0, 500)}</code>`,
-        { parse_mode: 'HTML' }
-      );
-    } catch (tgErr) {}
+      const safeErr = String(err.message || err).slice(0, 500);
+      await telegram.sendMessage(`⚠️ [Comment Radar Failed]\n${safeErr}`);
+    } catch (tgErr) {
+      console.error('⚠️ Failed to send Telegram error alert:', tgErr.message);
+    }
     process.exit(1);
   }
 }

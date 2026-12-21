@@ -276,8 +276,11 @@ runAction(cliAction).catch(async err => {
   try {
     const tg = new TelegramNotifier();
     if (tg.isConfigured()) {
-      await tg.sendMessage(`⚠️ <b>[Cloud Action Failed]</b>\nAction: <code>${cliAction}</code>\nError: <code>${String(err.message || err).slice(0, 400)}</code>`, { parse_mode: 'HTML' });
+      const safeErr = String(err.message || err).slice(0, 500);
+      await tg.sendMessage(`⚠️ [Cloud Action Failed]\nAction: ${cliAction}\nError: ${safeErr}`);
     }
-  } catch (e) {}
+  } catch (e) {
+    console.error('⚠️ Failed to send Telegram error alert:', e.message);
+  }
   process.exitCode = 1;
 });
