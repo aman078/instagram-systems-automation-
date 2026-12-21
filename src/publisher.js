@@ -17,8 +17,8 @@ const MIN_POST_INTERVAL_MS = 6 * 60 * 60 * 1000; // 6 hours safety cooldown
  * Fully compliant with Meta Graph API image requirements.
  */
 export async function uploadToPublicCDN(filePath, options = {}) {
-  const maxRetries = options.retries ?? 3;
-  const timeoutMs = options.timeoutMs ?? 20000;
+  const maxRetries = options.retries ?? 2;
+  const timeoutMs = options.timeoutMs ?? 8000;
   const base64Image = fs.readFileSync(filePath).toString('base64');
   let lastError = null;
 
@@ -238,7 +238,7 @@ export class InstagramPublisher {
 
     // Auto-prepare crisp 4:5 JPEG Reel cover from companion slide_1.png so profile grid & Reels tab look editorial
     let coverUrl = options.coverUrl || null;
-    if (!coverUrl && isLocalFile) {
+    if (!coverUrl && isLocalFile && !options.skipCoverUpload) {
       try {
         const dir = path.dirname(videoTarget);
         const slide1Png = path.join(dir, 'slide_1.png');
@@ -247,7 +247,7 @@ export class InstagramPublisher {
           const ffmpeg = getFFmpegPath();
           execSync(`"${ffmpeg}" -y -i "${slide1Png}" -vf "scale=1080:1350" -q:v 2 "${coverJpg}"`, { stdio: 'pipe' });
           if (fs.existsSync(coverJpg)) {
-            coverUrl = await uploadToPublicCDN(coverJpg);
+            coverUrl = await uploadToPublicCDN(coverJpg, { retries: 1, timeoutMs: 8000 });
             console.log(`🖼️ Uploaded 4:5 JPEG Reel cover: ${coverUrl}`);
           }
         }

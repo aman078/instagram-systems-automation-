@@ -63,15 +63,18 @@ async function runScheduledPost() {
     console.log('🎬 Rendering Dan Koe vector Reel (1080x1920)...');
     await buildDanKoeReel(carouselData, outputDir);
 
-    // 3. Stage slides to public CDN (non-fatal for Autopilot Reels, which upload directly via rupload)
+    // 3. Stage slides to public CDN (non-fatal & fail-fast for Autopilot Reels, which upload directly via rupload)
     console.log('☁️ Staging slides to CDN...');
     const cdnUrls = [];
+    let cdnUnavailable = false;
     for (const f of files) {
       try {
-        const url = await uploadToPublicCDN(f);
+        const url = await uploadToPublicCDN(f, { retries: 1, timeoutMs: 8000 });
         cdnUrls.push(url);
       } catch (cdnErr) {
-        console.warn(`⚠️ CDN staging failed for ${path.basename(f)} (${cdnErr.message}). Continuing without blocking Reel publish...`);
+        cdnUnavailable = true;
+        console.warn(`⚠️ CDN staging unavailable (${cdnErr.message}). Skipping remaining slides immediately to save time.`);
+        break;
       }
     }
 
@@ -96,7 +99,7 @@ async function runScheduledPost() {
       console.log('🚀 Autopilot active: Publishing REEL directly to Instagram via rupload binary stream...');
       try {
         const reelPath = path.join(outputDir, 'reel.mp4');
-        const result = await publisher.publishReel(reelPath, carouselData.caption);
+        const result = await publisher.publishReel(reelPath, carouselData.caption, { skipCoverUpload: cdnUnavailable });
 
         if (result.success) {
           console.log(`🎉 Autopilot successfully published REEL to Instagram! Post ID: ${result.postId}`);

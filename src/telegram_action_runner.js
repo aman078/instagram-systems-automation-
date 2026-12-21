@@ -174,11 +174,14 @@ async function runAction(action) {
     const reelPath = await buildDanKoeReel(carouselData, outputDir);
 
     const cdnUrls = [];
+    let cdnUnavailable = false;
     for (const f of files) {
       try {
-        cdnUrls.push(await uploadToPublicCDN(f));
+        cdnUrls.push(await uploadToPublicCDN(f, { retries: 1, timeoutMs: 8000 }));
       } catch (cdnErr) {
-        console.warn(`⚠️ CDN staging failed for ${path.basename(f)} (${cdnErr.message}). Continuing...`);
+        cdnUnavailable = true;
+        console.warn(`⚠️ CDN staging unavailable (${cdnErr.message}). Skipping remaining slides immediately to save time.`);
+        break;
       }
     }
 
@@ -223,11 +226,14 @@ async function runAction(action) {
     const reelPath = await buildDanKoeReel(carouselData, outputDir);
 
     const cdnUrls = [];
+    let cdnUnavailable = false;
     for (const f of files) {
       try {
-        cdnUrls.push(await uploadToPublicCDN(f));
+        cdnUrls.push(await uploadToPublicCDN(f, { retries: 1, timeoutMs: 8000 }));
       } catch (cdnErr) {
-        console.warn(`⚠️ CDN staging failed for ${path.basename(f)} (${cdnErr.message}). Continuing...`);
+        cdnUnavailable = true;
+        console.warn(`⚠️ CDN staging unavailable (${cdnErr.message}). Skipping remaining slides immediately to save time.`);
+        break;
       }
     }
 
@@ -244,7 +250,7 @@ async function runAction(action) {
     let published = false;
     if (autopilot && reelPath && fs.existsSync(reelPath)) {
       try {
-        const result = await publisher.publishReel(reelPath, carouselData.caption);
+        const result = await publisher.publishReel(reelPath, carouselData.caption, { skipCoverUpload: cdnUnavailable });
         await telegram.sendCarouselPreview(files, carouselData.caption, carouselData.topic, manifestKey, cdnUrls, true, result.postId);
         published = true;
       } catch (pubErr) {
