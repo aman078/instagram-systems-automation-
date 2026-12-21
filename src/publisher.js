@@ -16,22 +16,51 @@ const MIN_POST_INTERVAL_MS = 6 * 60 * 60 * 1000; // 6 hours safety cooldown
  * Upload local slide to verified CDN (freeimage.host / iili.io)
  * Fully compliant with Meta Graph API image requirements.
  */
-export async function uploadToPublicCDN(filePath) {
-  const form = new FormData();
-  const fileBytes = fs.readFileSync(filePath);
-  form.append('image', fileBytes.toString('base64'));
+export async function uploadToPublicCDN(filePath, options = {}) {
+  const maxRetries = options.retries ?? 3;
+  const timeoutMs = options.timeoutMs ?? 20000;
+  const base64Image = fs.readFileSync(filePath).toString('base64');
+  let lastError = null;
 
-  const res = await fetch('https://freeimage.host/api/1/upload?key=6d207e02198a847aa98d0a2a901485a5', {
-    method: 'POST',
-    body: form
-  });
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const form = new FormData();
+      form.append('image', base64Image);
 
-  const data = await res.json();
-  if (!data || !data.image || !data.image.url) {
-    throw new Error(`Failed to stage image to CDN: ${JSON.stringify(data)}`);
+      const res = await fetch('https://freeimage.host/api/1/upload?key=6d207e02198a847aa98d0a2a901485a5', {
+        method: 'POST',
+        body: form,
+        signal: controller.signal
+      });
+
+      const rawText = await res.text();
+      let data = null;
+      try {
+        data = JSON.parse(rawText);
+      } catch (e) {
+        throw new Error(`CDN returned non-JSON (HTTP ${res.status}): ${rawText.slice(0, 120)}`);
+      }
+
+      if (!res.ok || !data || !data.image || !data.image.url) {
+        throw new Error(`CDN upload rejected (HTTP ${res.status}): ${JSON.stringify(data).slice(0, 200)}`);
+      }
+
+      return data.image.url;
+    } catch (err) {
+      lastError = err;
+      if (attempt < maxRetries) {
+        const waitMs = attempt * 2000;
+        console.warn(`⚠️ CDN upload attempt ${attempt}/${maxRetries} failed (${err.message}). Retrying in ${waitMs / 1000}s...`);
+        await new Promise(r => setTimeout(r, waitMs));
+      }
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
-  return data.image.url;
+  throw new Error(`Failed to stage image to CDN after ${maxRetries} attempts: ${lastError?.message || lastError}`);
 }
 
 /**

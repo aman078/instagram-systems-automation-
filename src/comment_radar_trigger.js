@@ -28,6 +28,12 @@ async function runCommentRadarTrigger() {
     console.log('✅ Top-20 Parasite Strategy comments successfully delivered to Telegram!');
   } catch (err) {
     console.error('❌ Failed to run comment radar:', err);
+    try {
+      await telegram.sendMessage(
+        `⚠️ <b>[Comment Radar Failed]</b>\n<code>${String(err.message || err).slice(0, 500)}</code>`,
+        { parse_mode: 'HTML' }
+      );
+    } catch (tgErr) {}
     process.exit(1);
   }
 }

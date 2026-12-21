@@ -63,12 +63,16 @@ async function runScheduledPost() {
     console.log('🎬 Rendering Dan Koe vector Reel (1080x1920)...');
     await buildDanKoeReel(carouselData, outputDir);
 
-    // 3. Stage slides immediately to public CDN
+    // 3. Stage slides to public CDN (non-fatal for Autopilot Reels, which upload directly via rupload)
     console.log('☁️ Staging slides to CDN...');
     const cdnUrls = [];
     for (const f of files) {
-      const url = await uploadToPublicCDN(f);
-      cdnUrls.push(url);
+      try {
+        const url = await uploadToPublicCDN(f);
+        cdnUrls.push(url);
+      } catch (cdnErr) {
+        console.warn(`⚠️ CDN staging failed for ${path.basename(f)} (${cdnErr.message}). Continuing without blocking Reel publish...`);
+      }
     }
 
     // Save locally and in cloud staging registry
