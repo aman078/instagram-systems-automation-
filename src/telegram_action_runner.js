@@ -174,7 +174,13 @@ async function runAction(action) {
     const reelPath = await buildDanKoeReel(carouselData, outputDir);
 
     const cdnUrls = [];
-    for (const f of files) cdnUrls.push(await uploadToPublicCDN(f));
+    for (const f of files) {
+      try {
+        cdnUrls.push(await uploadToPublicCDN(f));
+      } catch (cdnErr) {
+        console.warn(`⚠️ CDN staging failed for ${path.basename(f)} (${cdnErr.message}). Continuing...`);
+      }
+    }
 
     const db = readJson(CLOUD_STAGING_PATH, {});
     db[manifestKey] = {
@@ -217,7 +223,13 @@ async function runAction(action) {
     const reelPath = await buildDanKoeReel(carouselData, outputDir);
 
     const cdnUrls = [];
-    for (const f of files) cdnUrls.push(await uploadToPublicCDN(f));
+    for (const f of files) {
+      try {
+        cdnUrls.push(await uploadToPublicCDN(f));
+      } catch (cdnErr) {
+        console.warn(`⚠️ CDN staging failed for ${path.basename(f)} (${cdnErr.message}). Continuing...`);
+      }
+    }
 
     const db = readJson(CLOUD_STAGING_PATH, {});
     db[manifestKey] = {
