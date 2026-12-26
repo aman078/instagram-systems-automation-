@@ -59,6 +59,6 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git pull --rebase origin main || true
-          git add -f output/*/reel.mp4 output/*/caption.txt output/cloud_staged.json history.json news_history.json autopilot.json publish_log.json || true
+          git add -f output/*/reel.mp4 output/*/caption.txt output/cloud_staged.json output/last_filter.json history.json news_history.json reality_filter_history.json autopilot.json publish_log.json || true
           git commit -m "chore(cloud-tg): persist state for telegram action [skip ci]" || echo "No changes to commit"
           git push origin main || echo "Push skipped"

@@ -36,6 +36,11 @@ function parseUpdate(update) {
   if (lower.startsWith('/threads')) return { chatId, action: 'cmd_threads' };
   if (lower.startsWith('/help') || lower.startsWith('/start')) return { chatId, action: 'cmd_help' };
   if (lower.startsWith('/news')) return { chatId, action: 'cmd_news' };
+  if (lower.startsWith('/filter')) {
+    const payload = text.replace(/^\/filter\s*/i, '').trim().slice(0, 600);
+    return { chatId, action: payload ? `cmd_filter:${payload}` : 'cmd_rf' };
+  }
+  if (lower.startsWith('/rf')) return { chatId, action: 'cmd_rf' };
   if (lower.startsWith('/reel')) return { chatId, action: 'cmd_reel' };
   if (lower.startsWith('/generate')) return { chatId, action: 'cmd_generate' };
 
@@ -127,6 +132,8 @@ export default {
           text:
             '🤖 <b>@systems.thinking.lab Cloud Control (24/7)</b>\n\n' +
             '🎬 <b>/reel</b> — Generate fresh Path-A Option-B Reel\n' +
+            '🧪 <b>/rf</b> — Generate random Reality Filter Reel (named 60/40 Global/India)\n' +
+            '🔍 <b>/filter &lt;quote&gt;</b> — Dissect any quote/claim into 5 parts\n' +
             '📡 <b>/radar</b> — Get 3 verified Path-A comments\n' +
             '🧵 <b>/threads</b> — Get 3-part Threads pack\n' +
             '⚙️ <b>/autopilot</b> — Toggle auto-publishing ON/OFF\n' +

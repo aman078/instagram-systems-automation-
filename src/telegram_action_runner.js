@@ -10,6 +10,7 @@ import { generateNewsCarouselData } from './news_generator.js';
 import { buildDanKoeReel } from './dankoe_reel_renderer.js';
 import { generateCommentRadar, formatRadarTelegramMessage } from './comment_radar.js';
 import { saveThreadsPack, formatThreadsTelegramMessage } from './threads_adapter.js';
+import { runRealityFilter, generateRealityFilterCarouselData } from './reality_filter.js';
 
 dotenv.config();
 
@@ -200,6 +201,93 @@ async function runAction(action) {
     await telegram.sendCarouselPreview(files, carouselData.caption, `📡 NEWS: ${carouselData.topic}`, manifestKey, cdnUrls, false);
     if (reelPath && fs.existsSync(reelPath)) {
       console.log(`✅ Staged cloud news reel: ${reelPath}`);
+    }
+    return;
+  }
+
+  // 6b. On-demand Reality Filter text dissection (/filter <quote or claim>)
+  if (trimmed.startsWith('cmd_filter:')) {
+    const rawClaim = trimmed.slice('cmd_filter:'.length).trim();
+    const analysis = await runRealityFilter(rawClaim);
+    const lastFilterPath = path.join(ROOT_DIR, 'output', 'last_filter.json');
+    fs.mkdirSync(path.dirname(lastFilterPath), { recursive: true });
+    fs.writeFileSync(lastFilterPath, JSON.stringify({ claim: rawClaim, analysis, timestamp: new Date().toISOString() }, null, 2), 'utf8');
+
+    const keyboard = {
+      inline_keyboard: [
+        [{ text: '🎬 Turn Into Reality Filter Reel', callback_data: 'filter_to_reel' }],
+        [{ text: '🗑️ Discard', callback_data: 'discard' }]
+      ]
+    };
+    await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: process.env.TELEGRAM_CHAT_ID,
+        text: analysis.slice(0, 3900),
+        reply_markup: keyboard
+      })
+    });
+    return;
+  }
+
+  // 6c. Reality Filter Reel generation (/rf or button from /filter)
+  if (trimmed === 'cmd_rf' || trimmed === 'filter_to_reel') {
+    let customInput = null;
+    if (trimmed === 'filter_to_reel') {
+      const lastFilter = readJson(path.join(ROOT_DIR, 'output', 'last_filter.json'), null);
+      customInput = lastFilter?.claim || null;
+    }
+
+    const autopilot = getAutopilotState();
+    const carouselData = await generateRealityFilterCarouselData(customInput);
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    const safeTitle = carouselData.topic.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 30);
+    const manifestKey = `rf_${timestamp}_${safeTitle}`;
+    const outputDir = path.join(ROOT_DIR, 'output', manifestKey);
+    fs.mkdirSync(outputDir, { recursive: true });
+    fs.writeFileSync(path.join(outputDir, 'caption.txt'), carouselData.caption || '', 'utf8');
+
+    const files = await renderDanKoeCarousel(carouselData, outputDir);
+    saveThreadsPack(carouselData, outputDir);
+    const reelPath = await buildDanKoeReel(carouselData, outputDir);
+
+    const cdnUrls = [];
+    let cdnUnavailable = false;
+    for (const f of files) {
+      try {
+        cdnUrls.push(await uploadToPublicCDN(f, { retries: 1, timeoutMs: 8000 }));
+      } catch (cdnErr) {
+        cdnUnavailable = true;
+        console.warn(`⚠️ CDN staging unavailable (${cdnErr.message}). Skipping remaining slides immediately.`);
+        break;
+      }
+    }
+
+    const db = readJson(CLOUD_STAGING_PATH, {});
+    db[manifestKey] = {
+      topic: carouselData.topic,
+      caption: carouselData.caption,
+      cdnUrls,
+      timestamp: new Date().toISOString(),
+      isRealityFilter: true,
+      autopilot
+    };
+    fs.writeFileSync(CLOUD_STAGING_PATH, JSON.stringify(db, null, 2), 'utf8');
+
+    let published = false;
+    if (autopilot && reelPath && fs.existsSync(reelPath)) {
+      try {
+        const result = await publisher.publishReel(reelPath, carouselData.caption, { skipCoverUpload: cdnUnavailable });
+        await telegram.sendCarouselPreview(files, carouselData.caption, `🧪 ${carouselData.topic}`, manifestKey, cdnUrls, true, result.postId);
+        published = true;
+      } catch (pubErr) {
+        await telegram.sendMessage(`⚠️ Auto-publish paused: ${pubErr.message}\n\nTap below to publish manually:`);
+      }
+    }
+
+    if (!published) {
+      await telegram.sendCarouselPreview(files, carouselData.caption, `🧪 ${carouselData.topic}`, manifestKey, cdnUrls, false);
     }
     return;
   }
